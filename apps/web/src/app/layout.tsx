@@ -1,5 +1,5 @@
-import type { Metadata } from "next";
-import { IBM_Plex_Sans_Arabic } from "next/font/google";
+import type { Metadata, Viewport } from "next";
+import { Alexandria, IBM_Plex_Sans_Arabic } from "next/font/google";
 import { brand } from "@mawil/shared";
 import "./globals.css";
 
@@ -9,15 +9,29 @@ const plexArabic = IBM_Plex_Sans_Arabic({
   weight: ["300", "400", "500", "600", "700"],
 });
 
+const alexandria = Alexandria({
+  variable: "--font-alexandria",
+  subsets: ["arabic", "latin"],
+  weight: ["300", "400", "500", "600", "700", "800"],
+});
+
 export const metadata: Metadata = {
   title: `${brand.nameAr} — ${brand.storeLineAr}`,
   description: `${brand.nameAr}: ${brand.taglineAr}. الأنظمة السعودية، اسأل موئل، الترجمة القانونية، التحكيم، تأسيس الشركات.`,
 };
 
+export const viewport: Viewport = {
+  themeColor: "#050d0c",
+};
+
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="ar" dir="rtl" className={`${plexArabic.variable} h-full antialiased`}>
-      <body className="min-h-full flex flex-col">{children}</body>
+    <html
+      lang="ar"
+      dir="rtl"
+      className={`${plexArabic.variable} ${alexandria.variable} h-full antialiased`}
+    >
+      <body className="grain min-h-full flex flex-col">{children}</body>
     </html>
   );
 }
