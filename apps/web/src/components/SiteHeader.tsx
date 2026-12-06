@@ -11,7 +11,16 @@ import Logo from "./Logo";
 const TRACK_EVENT = "mawil:track";
 /** «المكتبة» و«الخدمات» والصفحة الرئيسية مفتوحة: نبدّل المسار مباشرة بدل الانتقال */
 function onHashLink(e: React.MouseEvent, href: string, pathname: string) {
-  if (!href.startsWith("/#") || pathname !== "/") return;
+  if (pathname !== "/") return;
+  if (href === "/") {
+    // «الرئيسية» والصفحة مفتوحة: نعود للأعلى ونزيل القسم من الرابط
+    e.preventDefault();
+    history.replaceState(null, "", "/");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+    window.dispatchEvent(new Event("mawil:hash"));
+    return;
+  }
+  if (!href.startsWith("/#")) return;
   e.preventDefault();
   history.replaceState(null, "", href);
   window.dispatchEvent(new Event(TRACK_EVENT));
@@ -48,6 +57,16 @@ function Header() {
   const router = useRouter();
   const { user, profile, application, unread, signOut, refresh } = useAuth();
   const [menu, setMenu] = useState(false);
+  // الخط الأزرق يتبع القسم المفتوح في الرئيسية (#library أو #services)
+  const [hash, setHash] = useState("");
+  useEffect(() => {
+    const read = () => setHash(window.location.hash);
+    read();
+    for (const ev of ["hashchange", "popstate", TRACK_EVENT, "mawil:hash"]) window.addEventListener(ev, read);
+    return () => {
+      for (const ev of ["hashchange", "popstate", TRACK_EVENT, "mawil:hash"]) window.removeEventListener(ev, read);
+    };
+  }, [pathname]);
 
   useEffect(() => setMenu(false), [pathname]);
 
@@ -76,7 +95,13 @@ function Header() {
 
         <div className="hidden items-center gap-1 md:flex">
           {[...links, ...(user ? [{ href: isPro ? "/pro" : "/workspace", label: isPro ? "لوحة العمل" : "مساحتي" }] : [])].map((l) => {
-            const active = l.href === "/" ? pathname === "/" : !l.href.includes("#") && pathname.startsWith(l.href);
+            const onHome = pathname === "/";
+            const active =
+              l.href === "/"
+                ? onHome && hash !== "#library" && hash !== "#services"
+                : l.href.startsWith("/#")
+                  ? onHome && hash === l.href.slice(1)
+                  : pathname.startsWith(l.href);
             return (
               <Link
                 key={l.href}

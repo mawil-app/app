@@ -83,6 +83,7 @@ export default function HomeExplorer() {
   const switchTrack = (t: Track) => {
     setTrack(t);
     history.replaceState(null, "", `#${t}`);
+    window.dispatchEvent(new Event("mawil:hash"));
   };
 
   return (
