@@ -27,9 +27,11 @@ const serviceIcon: Record<ProviderKind, string> = {
 };
 
 const evidence = [
-  { title: "نظام العمل", body: "النظام ولائحته التنفيذية، مادةً مادة." },
-  { title: "نظام الشركات", body: "النظام ولائحتاه التنفيذيتان." },
-];
+  { title: "+٦٠ نظاماً ولائحة", body: "من البوابة القانونية لوزارة العدل، مادةً مادة." },
+  { title: "العمل والشركات", body: "النظامان ولوائحهما التنفيذية." },
+  { title: "المعاملات المدنية", body: "٧٢١ مادة، مع الإثبات والتحكيم." },
+  { title: "الأحوال الشخصية", body: "النظام ولائحته، والمرافعات والتنفيذ." },
+]
 
 const countries = [
   { name: "السعودية", live: true },
@@ -90,7 +92,7 @@ export default function Home() {
               onChangeText={setQ}
               onSubmitEditing={() => ask(q)}
               returnKeyType="send"
-              placeholder="اسأل عن نظام العمل أو نظام الشركات…"
+              placeholder="اسأل عن أي نظام سعودي…"
               placeholderTextColor={colors.inkDim}
               style={styles.searchInput}
             />
@@ -226,8 +228,8 @@ const styles = StyleSheet.create({
   sectionTitle: { fontFamily: fonts.display, fontSize: 28, lineHeight: 42, color: colors.ink, textAlign: "left" },
   card: { borderRadius: 22, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.card, padding: 18, marginBottom: 12 },
   goldCard: { borderColor: "rgba(217,178,106,0.4)", backgroundColor: "rgba(217,178,106,0.07)" },
-  grid: { flexDirection: "row", gap: 12 },
-  half: { flex: 1 },
+  grid: { flexDirection: "row", flexWrap: "wrap", gap: 12 },
+  half: { flexBasis: "47%", flexGrow: 1, marginBottom: 0 },
   cardKicker: { fontFamily: fonts.semibold, fontSize: 13, color: colors.gold, textAlign: "left" },
   cardTitle: { fontFamily: fonts.display, fontSize: 19, lineHeight: 31, color: colors.ink, marginTop: 8, textAlign: "left" },
   cardTitleSm: { fontFamily: fonts.bold, fontSize: 16.5, lineHeight: 26, color: colors.ink, textAlign: "left" },

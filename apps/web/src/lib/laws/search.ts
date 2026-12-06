@@ -41,8 +41,9 @@ export class LawIndex {
     return this.docs.find((d) => d.lawId === lawId && d.kind === kind && d.number === n);
   }
 
-  search(query: string, opts: { lawId?: LawId; limit?: number } = {}): LawArticle[] {
-    const { lawId, limit = 8 } = opts;
+  search(query: string, opts: { lawIds?: LawId[]; limit?: number } = {}): LawArticle[] {
+    const { limit = 8 } = opts;
+    const only = opts.lawIds?.length ? new Set(opts.lawIds) : null;
     const q = [...new Set(tokenize(query))];
     if (q.length === 0) return [];
     const N = this.docs.length;
@@ -50,7 +51,7 @@ export class LawIndex {
     const b = 0.75;
     const scored: { doc: LawArticle; score: number }[] = [];
     this.docs.forEach((doc, i) => {
-      if (lawId && doc.lawId !== lawId) return;
+      if (only && !only.has(doc.lawId)) return;
       let score = 0;
       for (const t of q) {
         const f = this.tf[i].get(t);

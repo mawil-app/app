@@ -14,3 +14,10 @@ python3 parse_ocr.py labor ocr/labor labor.heads.json ../../apps/web/data/laws/l
 ```
 
 ⚠️ النص آلي وفيه أخطاء OCR يسيرة (خاصة الأرقام الهندية داخل الفقرات). قبل الإطلاق: نعتمد النص الرسمي من هيئة الخبراء، أو نراجع النص.
+
+## البوابة القانونية لوزارة العدل
+
+```bash
+python3 scripts/laws/import_moj.py fetch /tmp/moj
+python3 scripts/laws/import_moj.py build /tmp/moj apps/web/data/laws/moj.json
+```

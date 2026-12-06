@@ -133,7 +133,7 @@ function Hero() {
               type="search"
               name="q"
               required
-              placeholder="اسأل عن نظام العمل أو نظام الشركات…"
+              placeholder="اسأل عن أي نظام سعودي…"
               className="min-w-0 flex-1 bg-transparent px-2 py-3 text-base text-ink placeholder:text-ink-dim focus:outline-none"
             />
             <button
