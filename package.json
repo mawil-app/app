@@ -1,0 +1,12 @@
+{
+  "name": "mawil",
+  "private": true,
+  "description": "موئل — لما يستدل به ولمن يستعان به",
+  "scripts": {
+    "web": "pnpm --filter web dev",
+    "mobile": "pnpm --filter mobile start",
+    "build:web": "pnpm --filter web build",
+    "typecheck": "pnpm -r exec tsc --noEmit"
+  },
+  "packageManager": "pnpm@10.28.0"
+}
