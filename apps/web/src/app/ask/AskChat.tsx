@@ -4,8 +4,7 @@ import { ArrowUp, BookOpen, FileText, Loader2, Sparkles, X } from "lucide-react"
 import { useEffect, useRef, useState } from "react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
-import { brand } from "@mawil/shared";
-import type { AgentEvent, CitedArticle } from "@/lib/agent";
+import { askSuggestions as suggestions, brand, type AskEvent as AgentEvent, type CitedArticle } from "@mawil/shared";
 
 interface Turn {
   role: "user" | "assistant";
@@ -14,14 +13,6 @@ interface Turn {
   error?: boolean;
 }
 
-const suggestions = [
-  "كم مدة الإجازة السنوية للعامل؟",
-  "كيف تُحسب مكافأة نهاية الخدمة إذا استقال العامل؟",
-  "ما الحد الأدنى لعدد الشركاء في الشركة ذات المسؤولية المحدودة؟",
-  "متى يجوز لصاحب العمل فسخ العقد دون مكافأة؟",
-  "ما مسؤولية مدير الشركة تجاه الشركاء؟",
-  "كم مدة فترة التجربة في عقد العمل؟",
-];
 
 export default function AskChat() {
   const [turns, setTurns] = useState<Turn[]>([]);

@@ -7,5 +7,6 @@ export const brand = {
   taglineEn: "What to rely on, and who to turn to",
   storeLineAr: "أنظمة السعودية ومحامون موثّقون",
   agentNameAr: "اسأل موئل",
+  siteUrl: "https://www.mawil-app.com",
   disclaimerAr: "المعلومات المقدمة عامة وليست استشارة قانونية.",
 } as const;
