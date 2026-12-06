@@ -34,13 +34,6 @@ export const cities: Record<string, readonly string[]> = {
   om: ["مسقط", "صلالة", "صحار", "نزوى"],
 };
 
-/** طريقة تقديم الخدمة: منفصلة عن المدينة */
-export const deliveryModes = [
-  { id: "in-person", titleAr: "حضورياً" },
-  { id: "remote", titleAr: "عن بُعد" },
-] as const;
-export type DeliveryMode = (typeof deliveryModes)[number]["id"];
-
 export function countryBySlug(slug: string): Country | undefined {
   return countries.find((c) => c.slug === slug);
 }

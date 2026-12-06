@@ -61,7 +61,8 @@ export const legalScopes: readonly { id: string; titleAr: string }[] = [
   { id: "tax", titleAr: "الزكاة والضرائب" },
 ];
 
-export type AttachmentType = "application/pdf" | "text/plain" | "image/jpeg" | "image/png" | "image/webp";
+export const DOCX = "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
+export type AttachmentType = "application/pdf" | "text/plain" | "image/jpeg" | "image/png" | "image/webp" | typeof DOCX;
 
 export interface AskAttachment {
   name: string;
@@ -71,7 +72,7 @@ export interface AskAttachment {
 }
 
 /** صيغ المستندات المقبولة (الصور لمستندات مصوّرة) */
-export const ATTACHMENT_ACCEPT = ".pdf,.txt,.jpg,.jpeg,.png,.webp";
+export const ATTACHMENT_ACCEPT = ".pdf,.docx,.txt,.jpg,.jpeg,.png,.webp";
 
 type Bank = Record<SearchMode, readonly string[]>;
 
@@ -186,15 +187,30 @@ const SUGGESTIONS: Record<string, Bank> = {
 };
 
 /** الاقتراحات بحسب النمط والنطاق (الدولة تؤثر في التنبيه المعروض معها) */
-export function suggestionsFor(mode: SearchMode, scope: string): readonly string[] {
+export function suggestionsFor(mode: SearchMode, scope: string, countries: readonly string[] = ["sa"]): readonly string[] {
   const bank = SUGGESTIONS[scope] ?? SUGGESTIONS.all;
-  return bank[mode].length ? bank[mode] : SUGGESTIONS.all[mode];
+  const base = bank[mode].length ? bank[mode] : SUGGESTIONS.all[mode];
+  if (mode !== "search" || (countries.length === 1 && countries[0] === "sa")) return base;
+  // الاقتراحات تتبع الدولة المختارة
+  const where = placeLabel(countries);
+  return base.map((q) => `${q.replace(/؟$/, "")} في ${where}؟`);
 }
 
 export interface AskOptions {
   mode: SearchMode;
   scope: string;
-  country: string;
+  /** دولة أو أكثر؛ الست معاً = دول مجلس التعاون */
+  countries: string[];
+}
+
+const NAMES: Record<string, string> = { sa: "السعودية", ae: "الإمارات", kw: "الكويت", qa: "قطر", bh: "البحرين", om: "عُمان" };
+export const GCC_SLUGS = ["sa", "ae", "kw", "qa", "bh", "om"];
+
+/** وصف مختصر للدول المختارة */
+export function placeLabel(countries: readonly string[]): string {
+  if (countries.length >= GCC_SLUGS.length) return "دول مجلس التعاون";
+  if (countries.length > 2) return `${countries.length} دول خليجية`;
+  return countries.map((c) => NAMES[c] ?? c).join(" و");
 }
 
 /** أقصى حجم للمرفق قبل الترميز */

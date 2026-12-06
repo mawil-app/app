@@ -12,7 +12,7 @@ export default function SiteFooter() {
           <span className="hidden sm:inline">— {brand.taglineArLight}</span>
         </div>
         <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2">
-          <Link href="/sources" className="hover:text-ink">المصادر والمنهجية</Link>
+          <Link href="/terms" className="hover:text-ink">شروط الاستخدام</Link>
           <Link href="/privacy" className="hover:text-ink">سياسة الخصوصية</Link>
           <span>{brand.disclaimerAr}</span>
         </div>

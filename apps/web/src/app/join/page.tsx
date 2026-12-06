@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { brand } from "@mawil/shared";
-import AccountForm from "@/components/AccountForm";
+import SignupFlow from "@/components/auth/SignupFlow";
 import SiteFooter from "@/components/SiteFooter";
 import SiteHeader from "@/components/SiteHeader";
 import { IconArbitration, IconLawyer, IconTranslation } from "@/components/icons/MawilIcons";
@@ -37,7 +37,7 @@ export default function JoinPage() {
           </ul>
         </div>
         <div className="rounded-3xl bg-bg-2 p-6 ring-1 ring-ink/5 sm:p-8">
-          <AccountForm kind="signup" initialType="professional" />
+          <SignupFlow initial="professional" />
         </div>
       </main>
       <SiteFooter />

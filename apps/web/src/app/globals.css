@@ -155,3 +155,28 @@ body {
 .answer th, .answer td { border: 1px solid rgba(30, 38, 72, 0.1); padding: 0.4em 0.6em; text-align: start; }
 .answer th { color: var(--brand); background: rgba(183, 173, 208, 0.18); }
 .answer blockquote { border-inline-start: 3px solid var(--mauve); padding-inline-start: 0.9em; color: var(--ink-soft); }
+
+/* ───────── رمز «استكشف مع موئل» ───────── */
+.explore svg { transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.explore:hover svg { transform: translateY(-3px); }
+.explore:active svg { transform: scale(0.97); }
+.explore-rings path { transform-origin: 70px 146px; opacity: 0; }
+.explore:hover .explore-rings path,
+.explore:focus-visible .explore-rings path { animation: explore-ring 1.8s ease-out infinite; }
+.explore:hover .explore-rings path:nth-child(2),
+.explore:focus-visible .explore-rings path:nth-child(2) { animation-delay: 0.6s; }
+@keyframes explore-ring {
+  0% { opacity: 0.7; transform: scale(0.82); }
+  100% { opacity: 0; transform: scale(1.12); }
+}
+.explore-lens { transform-origin: 66px 94px; transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.explore:hover .explore-lens { transform: scale(1.06) rotate(-6deg); }
+.explore-open svg { transform: scale(1.12); }
+.explore-veil { animation: explore-veil 0.42s cubic-bezier(0.6, 0, 0.4, 1) forwards; }
+@keyframes explore-veil {
+  from { clip-path: circle(0 at var(--x) var(--y)); }
+  to { clip-path: circle(150% at var(--x) var(--y)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .explore-rings path, .explore-veil { animation: none !important; }
+}

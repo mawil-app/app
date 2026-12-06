@@ -1,4 +1,4 @@
-import type { AskAttachment, AskOptions } from "@mawil/shared";
+import { DOCX, type AskAttachment, type AskOptions } from "@mawil/shared";
 
 /** طلب بحث ينتقل من الرئيسية إلى مساحة النتائج (يبقى في الذاكرة أثناء التنقل داخل الموقع) */
 export interface PendingAsk {
@@ -29,6 +29,15 @@ export async function readAttachment(file: File): Promise<AskAttachment> {
       r.readAsDataURL(file);
     });
     return { name: file.name, mediaType: "application/pdf", data };
+  }
+  if (file.name.toLowerCase().endsWith(".docx")) {
+    const data = await new Promise<string>((resolve, reject) => {
+      const r = new FileReader();
+      r.onload = () => resolve(String(r.result).split(",")[1] ?? "");
+      r.onerror = () => reject(r.error);
+      r.readAsDataURL(file);
+    });
+    return { name: file.name, mediaType: DOCX, data };
   }
   const image = file.type.match(/^image\/(jpeg|png|webp)$/);
   if (image) {
