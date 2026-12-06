@@ -160,9 +160,9 @@ function Hero() {
       <div className="relative order-first h-[340px] sm:h-[440px] lg:order-none lg:h-[560px]">
         <div className="absolute inset-0 rounded-full bg-gold/10 blur-[100px]" />
         <HeroCanvas />
-        <FloatingChip className="top-[12%] right-[4%]" icon={BookOpen} label="نظام الشركات" />
-        <FloatingChip className="bottom-[18%] right-[10%] [animation-delay:-2s]" icon={Scale} label="نظام التحكيم" />
-        <FloatingChip className="top-[30%] left-[2%] [animation-delay:-4s]" icon={FileText} label="نظام العمل" />
+        <FloatingChip className="top-[12%] right-[4%]" icon={BookOpen} label="+١٠٠ نظام ولائحة" />
+        <FloatingChip className="bottom-[18%] right-[10%] [animation-delay:-2s]" icon={Scale} label="نظام المعاملات المدنية" />
+        <FloatingChip className="top-[30%] left-[2%] [animation-delay:-4s]" icon={FileText} label="نظام الأحوال الشخصية" />
       </div>
     </section>
   );
