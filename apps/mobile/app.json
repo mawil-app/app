@@ -54,6 +54,15 @@
     "description": "موئل: الأنظمة السعودية ومساعد ذكي يجيب من نصوص المواد مع الاستشهاد بها، وخدمات قانونية.",
     "experiments": {
       "typedRoutes": true
+    },
+    "owner": "mawil-app",
+    "extra": {
+      "eas": {
+        "projectId": "34f1893c-84da-4645-aa59-22c46f98f3df"
+      }
+    },
+    "runtimeVersion": {
+      "policy": "appVersion"
     }
   }
 }
