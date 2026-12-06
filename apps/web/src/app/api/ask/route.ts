@@ -1,5 +1,7 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { z } from "zod";
+import mammoth from "mammoth";
+import { DOCX, GCC_SLUGS, type AskAttachment } from "@mawil/shared";
 import { askMawil, type AgentEvent } from "@/lib/agent";
 
 const body = z.object({
@@ -11,13 +13,13 @@ const body = z.object({
     .object({
       mode: z.enum(["search", "analyze", "compare"]),
       scope: z.string().max(40),
-      country: z.string().max(4),
+      countries: z.array(z.enum(GCC_SLUGS as [string, ...string[]])).min(1).max(6),
     })
     .optional(),
   attachment: z
     .object({
       name: z.string().max(200),
-      mediaType: z.enum(["application/pdf", "text/plain", "image/jpeg", "image/png", "image/webp"]),
+      mediaType: z.enum(["application/pdf", "text/plain", "image/jpeg", "image/png", "image/webp", DOCX]),
       // base64 لملف حتى 3 ميغابايت تقريباً
       data: z.string().min(1).max(4_200_000),
     })
@@ -39,12 +41,24 @@ export async function POST(req: Request) {
     );
   }
 
+  // ملفات Word تُحوَّل إلى نص قبل إرسالها للوكيل
+  let attachment: AskAttachment | undefined = parsed.data.attachment;
+  if (attachment?.mediaType === DOCX) {
+    try {
+      const { value } = await mammoth.extractRawText({ buffer: Buffer.from(attachment.data, "base64") });
+      if (!value.trim()) throw new Error("empty");
+      attachment = { name: attachment.name, mediaType: "text/plain", data: value.slice(0, 400_000) };
+    } catch {
+      return Response.json({ error: "تعذّرت قراءة ملف Word. جرّب حفظه بصيغة PDF." }, { status: 400 });
+    }
+  }
+
   const encoder = new TextEncoder();
   const stream = new ReadableStream<Uint8Array>({
     async start(controller) {
       const send = (e: AgentEvent) => controller.enqueue(encoder.encode(`${JSON.stringify(e)}\n`));
       try {
-        for await (const event of askMawil(parsed.data.messages, parsed.data.options, parsed.data.attachment)) send(event);
+        for await (const event of askMawil(parsed.data.messages, parsed.data.options, attachment)) send(event);
       } catch (err) {
         console.error("ask failed", err);
         let message = "حدث خطأ غير متوقع. حاول مرة أخرى.";

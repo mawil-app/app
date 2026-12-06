@@ -98,7 +98,6 @@ export interface ProviderProfile {
   nameAr: string;
   country: CountryCode;
   cities: string[];
-  delivery: ("in-person" | "remote")[];
   /** مجالات الخبرة بمعرّفات النطاقات القانونية (legalScopes) */
   scopes: string[];
   languages: string[];
@@ -111,7 +110,6 @@ export interface MatchRequest {
   kind: ProviderProfile["kind"];
   country: CountryCode;
   city?: string;
-  delivery: "in-person" | "remote";
   scope?: string;
   /** ملخّص الحالة من محادثة البحث (بموافقة المستخدم) */
   caseSummaryAr?: string;

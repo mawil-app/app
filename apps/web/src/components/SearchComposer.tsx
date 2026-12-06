@@ -13,7 +13,7 @@ import {
   type SearchMode,
 } from "@mawil/shared";
 import { readAttachment } from "@/lib/pendingAsk";
-import Flag from "./Flag";
+import CountryMulti from "./CountryMulti";
 import Picker from "./Picker";
 import { IconAnalyze, IconAttach, IconCompare, IconSearch } from "./icons/MawilIcons";
 
@@ -27,7 +27,7 @@ export interface ComposerState {
   q: string;
   mode: SearchMode;
   scope: string;
-  country: string;
+  countries: string[];
   attachment?: AskAttachment;
 }
 
@@ -56,7 +56,7 @@ export default function SearchComposer({
   const taRef = useRef<HTMLTextAreaElement>(null);
   const fileRef = useRef<HTMLInputElement>(null);
   const mode = searchModes.find((m) => m.id === state.mode)!;
-  const country = countries.find((c) => c.slug === state.country)!;
+  const pendingCountries = countries.filter((c) => state.countries.includes(c.slug) && !c.libraryReady);
   const set = (patch: Partial<ComposerState>) => onChange({ ...state, ...patch });
   const maxH = large ? 420 : variant === "hero" ? 200 : 160;
 
@@ -72,8 +72,8 @@ export default function SearchComposer({
     if (!file) return;
     setFileError(null);
     if (file.size > MAX_ATTACHMENT_BYTES) return setFileError("حجم الملف أكبر من ٣ ميغابايت.");
-    if (!/\.(pdf|txt|jpe?g|png|webp)$/i.test(file.name))
-      return setFileError("الصيغ المدعومة: PDF، TXT، وصور المستندات (JPG، PNG).");
+    if (!/\.(pdf|docx|txt|jpe?g|png|webp)$/i.test(file.name))
+      return setFileError("الصيغ المدعومة: PDF، Word، TXT، وصور المستندات (JPG، PNG).");
     setReading(true);
     try {
       const attachment = await readAttachment(file);
@@ -138,6 +138,7 @@ export default function SearchComposer({
               </button>
             );
           })}
+          {(active || large) && (
           <button
             type="button"
             onClick={() => {
@@ -146,10 +147,11 @@ export default function SearchComposer({
             }}
             aria-label={large ? "تصغير مساحة الكتابة" : "تكبير مساحة الكتابة"}
             title={large ? "تصغير" : "مساحة كتابة أكبر"}
-            className="ms-auto shrink-0 rounded-lg p-2 text-ink-dim transition hover:bg-ink/[0.04] hover:text-ink"
+            className="pop ms-auto shrink-0 rounded-lg p-2 text-ink-dim transition hover:bg-ink/[0.04] hover:text-ink"
           >
             {large ? <Minimize2 className="size-4" /> : <Maximize2 className="size-4" />}
           </button>
+          )}
         </div>
 
         <div className="flex items-start gap-2 p-2">
@@ -187,18 +189,7 @@ export default function SearchComposer({
 
         {/* الدولة والنطاق والمرفق: ظاهرة دائماً */}
         <div className="flex flex-wrap items-center gap-1.5 px-3 pb-3 sm:gap-2">
-          <Picker
-            label="الدولة"
-            value={state.country}
-            options={countries.map((c) => ({
-              id: c.slug,
-              label: c.nameAr,
-              icon: <Flag slug={c.slug} className="h-3.5 w-5" />,
-              note: c.libraryReady ? undefined : "قيد الإضافة",
-            }))}
-            onChange={(country) => set({ country })}
-            up={variant === "dock"}
-          />
+          <CountryMulti value={state.countries} onChange={(countries) => set({ countries })} up={variant === "dock"} />
           <Picker
             label="النطاق القانوني"
             value={state.scope}
@@ -226,8 +217,9 @@ export default function SearchComposer({
               className="flex items-center gap-1.5 rounded-lg border border-dashed border-ink/20 px-2.5 py-1.5 text-sm text-ink-soft transition hover:border-brand/50 hover:text-brand"
             >
               {reading ? <Loader2 className="size-4 animate-spin" /> : <IconAttach className="size-4" />}
-              <span className="sm:hidden">إرفاق</span>
-              <span className="hidden sm:inline">إرفاق مستند</span>
+              {/* الأداة تتضح عند الاستخدام */}
+              <span className={active ? "sm:hidden" : "sr-only"}>إرفاق</span>
+              <span className={active ? "hidden sm:inline" : "sr-only"}>إرفاق مستند</span>
             </button>
           )}
           <input
@@ -245,9 +237,9 @@ export default function SearchComposer({
           </span>
         </div>
         {fileError && <p className="px-4 pb-3 text-sm text-red-700">{fileError}</p>}
-        {!country.libraryReady && (
+        {pendingCountries.length > 0 && (
           <p className="pop mx-3 mb-3 rounded-lg bg-ivory px-3 py-2 text-xs leading-5 text-ink-soft">
-            نصوص {country.nameAr} قيد الإضافة؛ ستصلك الإجابة حالياً من الأنظمة السعودية مع التنبيه على ذلك.
+            نصوص {pendingCountries.map((c) => c.nameAr).join("، ")} قيد الإضافة؛ ستصلك الإجابة حالياً من الأنظمة السعودية مع التنبيه على ذلك.
           </p>
         )}
       </form>
@@ -255,10 +247,10 @@ export default function SearchComposer({
       {/* اقتراحات تتغير بحسب النمط والنطاق */}
       {variant === "hero" && (
         <div
-          key={`${state.mode}-${state.scope}`}
+          key={`${state.mode}-${state.scope}-${state.countries.join()}`}
           className="-mx-5 mt-4 flex gap-2 overflow-x-auto px-5 pb-1 sm:mx-0 sm:flex-wrap sm:justify-center sm:px-0"
         >
-          {suggestionsFor(state.mode, state.scope).map((s, i) => (
+          {suggestionsFor(state.mode, state.scope, state.countries).map((s, i) => (
             <button
               key={s}
               type="button"

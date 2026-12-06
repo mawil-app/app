@@ -2,11 +2,10 @@
 
 import { ArrowLeft, Check } from "lucide-react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import {
-  deliveryModes,
-  type DeliveryMode,
+  ALL_CITIES,
+  UNSURE,
   arbitrationModes,
   cities,
   countries,
@@ -17,9 +16,9 @@ import {
   type LibrarySection,
   type ProviderKind,
 } from "@mawil/shared";
-import { setPendingAsk } from "@/lib/pendingAsk";
+import ContinueStrip from "./ContinueStrip";
+import ExploreSymbol from "./ExploreSymbol";
 import Flag from "./Flag";
-import SearchComposer, { type ComposerState } from "./SearchComposer";
 import {
   IconArbitration,
   IconCirculars,
@@ -54,9 +53,6 @@ const serviceIcons: Record<ProviderKind, typeof IconLaws> = {
 const modeIcons = { find: IconFind, request: IconRequest, clause: IconClause } as const;
 
 export default function HomeExplorer() {
-  const router = useRouter();
-  const [search, setSearch] = useState<ComposerState>({ q: "", mode: "search", scope: "all", country: "sa" });
-  const [leaving, setLeaving] = useState(false);
   const [track, setTrack] = useState<Track>("library");
   const tracksRef = useRef<HTMLDivElement>(null);
 
@@ -74,14 +70,6 @@ export default function HomeExplorer() {
     return () => window.removeEventListener("hashchange", sync);
   }, []);
 
-  function submit() {
-    const { q, attachment, ...options } = search;
-    setPendingAsk({ q: q.trim(), options, attachment });
-    setLeaving(true);
-    // انتقال انسيابي إلى مساحة النتائج
-    setTimeout(() => router.push("/ask"), 220);
-  }
-
   const switchTrack = (t: Track) => {
     setTrack(t);
     history.replaceState(null, "", `#${t}`);
@@ -89,15 +77,8 @@ export default function HomeExplorer() {
 
   return (
     <div className="mx-auto w-full max-w-4xl">
-      <div className={`transition duration-200 ${leaving ? "-translate-y-2 scale-[0.99] opacity-0" : ""}`}>
-        <SearchComposer
-          variant="hero"
-          state={search}
-          onChange={(s) => setSearch(s)}
-          onSubmit={submit}
-          busy={leaving}
-        />
-      </div>
+      <ExploreSymbol />
+      <ContinueStrip />
 
       <div ref={tracksRef} className="mt-14 scroll-mt-20">
         {/* المساران */}
@@ -186,19 +167,26 @@ function LibraryPanel() {
 function ServicesPanel() {
   const [country, setCountry] = useState("sa");
   const [service, setService] = useState<ProviderKind | null>(null);
-  const [delivery, setDelivery] = useState<DeliveryMode>("in-person");
-  const [city, setCity] = useState<string | null>(null);
-  const [picks, setPicks] = useState<Record<string, string>>({});
+  const [city, setCity] = useState<string>(ALL_CITIES);
+  const [picks, setPicks] = useState<Record<string, string[]>>({});
 
   const config = service ? serviceFields[service] : null;
   const modes = service === "arbitrator" ? arbitrationModes : serviceModes;
-  const deliveryLabel = deliveryModes.find((d) => d.id === delivery)!.titleAr;
+  const cityPicked = city !== ALL_CITIES ? city : null;
 
   const query = new URLSearchParams({
-    delivery: deliveryLabel,
-    ...(city && delivery === "in-person" ? { city } : {}),
-    ...picks,
+    ...(cityPicked ? { city: cityPicked } : {}),
+    ...Object.fromEntries(Object.entries(picks).filter(([, v]) => v.length).map(([k, v]) => [k, v.join("،")])),
   }).toString();
+
+  // «لست متأكداً» تلغي غيرها، وأي اختيار آخر يلغيها
+  const toggle = (id: string, v: string, multi: boolean) =>
+    setPicks((p) => {
+      const cur = p[id] ?? [];
+      if (cur.includes(v)) return { ...p, [id]: cur.filter((x) => x !== v) };
+      if (v === UNSURE || !multi) return { ...p, [id]: [v] };
+      return { ...p, [id]: [...cur.filter((x) => x !== UNSURE), v] };
+    });
 
   return (
     <div>
@@ -207,7 +195,7 @@ function ServicesPanel() {
         value={country}
         onChange={(c) => {
           setCountry(c);
-          setCity(null);
+          setCity(ALL_CITIES);
         }}
       />
 
@@ -222,8 +210,7 @@ function ServicesPanel() {
               onClick={() => {
                 setService(on ? null : s.kind);
                 setPicks({});
-                setCity(null);
-                setDelivery("in-person");
+                setCity(ALL_CITIES);
               }}
               aria-pressed={on}
               className={`group flex flex-col items-center gap-3 rounded-2xl border px-3 py-5 text-center transition ${
@@ -241,29 +228,24 @@ function ServicesPanel() {
 
       {service && config && (
         <div key={service} className="fade-up mt-6 rounded-3xl border border-ink/8 bg-bg-2 p-5 sm:p-6">
-          <Label>طريقة تقديم الخدمة</Label>
-          <Segmented
-            options={deliveryModes.filter((d) => d.id === "in-person" || config.remote)}
-            value={delivery}
-            onChange={(d) => setDelivery(d as DeliveryMode)}
-          />
-          <div
-            className={`grid transition-[grid-template-rows,opacity] duration-300 ${
-              delivery === "in-person" ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"
-            }`}
-          >
-            <div className="min-h-0 overflow-hidden">
-              <Label className="mt-5">{config.cityLabelAr}</Label>
-              <Chips options={cities[country]} value={city} onChange={setCity} />
-            </div>
-          </div>
-          {config.fields.map((f) => (
-            <div key={f.id} className="mt-5">
-              <Label>{f.labelAr}</Label>
+          {config.cityLabelAr && (
+            <>
+              <Label>
+                {config.cityLabelAr} <span className="font-normal">(اختياري)</span>
+              </Label>
+              <Chips options={[ALL_CITIES, ...cities[country]]} value={[city]} onChange={setCity} />
+            </>
+          )}
+          {config.fields.map((f, i) => (
+            <div key={f.id} className={config.cityLabelAr || i > 0 ? "mt-5" : ""}>
+              <Label>
+                {f.labelAr}
+                {f.multi && <span className="font-normal"> · يمكن اختيار أكثر من خيار</span>}
+              </Label>
               <Chips
-                options={f.options}
-                value={picks[f.id] ?? null}
-                onChange={(v) => setPicks((p) => ({ ...p, [f.id]: v }))}
+                options={f.unsure ? [...f.options, UNSURE] : f.options}
+                value={picks[f.id] ?? []}
+                onChange={(v) => toggle(f.id, v, Boolean(f.multi))}
               />
             </div>
           ))}
@@ -274,9 +256,11 @@ function ServicesPanel() {
               const href =
                 m.id === "clause"
                   ? `/ask?q=${encodeURIComponent(
-                      `ساعدني في صياغة شرط تحكيم لعقد${picks.dispute ? ` ${picks.dispute}` : ""}${
-                        city && delivery === "in-person" ? `، ومقر التحكيم ${city}` : ""
-                      }${picks.kind ? `، والتحكيم ${picks.kind}` : ""}، مع بيان ما يشترطه نظام التحكيم لصحته.`,
+                      `ساعدني في صياغة شرط تحكيم لعقد${
+                        picks.dispute?.length && !picks.dispute.includes(UNSURE) ? ` ${picks.dispute.join(" و")}` : ""
+                      }${cityPicked ? `، ومقر التحكيم ${cityPicked}` : ""}${
+                        picks.inst?.length && !picks.inst.includes(UNSURE) ? `، عبر ${picks.inst[0]}` : ""
+                      }، مع بيان ما يشترطه نظام التحكيم لصحته.`,
                     )}`
                   : `/services/${service}/${m.id}/${country}${query ? `?${query}` : ""}`;
               return (
@@ -302,36 +286,6 @@ function ServicesPanel() {
 }
 
 /* ───────── عناصر مشتركة ───────── */
-
-function Segmented({
-  options,
-  value,
-  onChange,
-}: {
-  options: readonly { id: string; titleAr: string }[];
-  value: string;
-  onChange: (id: string) => void;
-}) {
-  const idx = Math.max(0, options.findIndex((o) => o.id === value));
-  return (
-    <div className="relative inline-grid rounded-xl bg-ivory p-1 ring-1 ring-ink/5" style={{ gridTemplateColumns: `repeat(${options.length}, minmax(7rem, 1fr))` }}>
-      <span
-        className="absolute inset-y-1 rounded-lg bg-bg-2 shadow-sm ring-1 ring-ink/5 transition-[inset-inline-start] duration-300 ease-out"
-        style={{ width: `calc(${100 / options.length}% - 0.25rem)`, insetInlineStart: `calc(${(100 / options.length) * idx}% + 0.125rem)` }}
-      />
-      {options.map((o) => (
-        <button
-          key={o.id}
-          onClick={() => onChange(o.id)}
-          aria-pressed={o.id === value}
-          className={`relative z-10 rounded-lg px-4 py-2 text-sm font-semibold transition ${o.id === value ? "text-brand" : "text-ink-dim hover:text-ink"}`}
-        >
-          {o.titleAr}
-        </button>
-      ))}
-    </div>
-  );
-}
 
 function Label({ children, className = "" }: { children: React.ReactNode; className?: string }) {
   return <div className={`mb-3 text-sm font-medium text-ink-dim ${className}`}>{children}</div>;
@@ -372,13 +326,13 @@ function Chips({
   onChange,
 }: {
   options: readonly string[];
-  value: string | null;
+  value: readonly string[];
   onChange: (v: string) => void;
 }) {
   return (
     <div className="flex flex-wrap gap-2">
       {options.map((o) => {
-        const on = o === value;
+        const on = value.includes(o);
         return (
           <button
             key={o}

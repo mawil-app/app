@@ -1,7 +1,7 @@
 import "server-only";
 import Anthropic from "@anthropic-ai/sdk";
 import { z } from "zod";
-import { legalScopes, sourceById, type AskAttachment, type AskEvent, type AskOptions, type AskTurn, type CitedArticle } from "@mawil/shared";
+import { legalScopes, placeLabel, sourceById, type AskAttachment, type AskEvent, type AskOptions, type AskTurn, type CitedArticle } from "@mawil/shared";
 import { articleLabel, getLawIndex, LAWS, type LawArticle } from "./laws";
 
 /** «اسأل موئل»: وكيل يبحث في نصوص الأنظمة ثم يجيب مستشهداً بالمواد */
@@ -35,7 +35,15 @@ ${LAW_LIST}
 - اكتب بالعربية الفصحى المبسطة، وابدأ بالخلاصة في سطر أو سطرين، ثم التفصيل.
 - استخدم عناوين قصيرة ونقاطاً عند الحاجة، ولا تُطِل بلا فائدة.
 - إذا كانت المسألة تحتاج تقدير مختص (نزاع قائم، صياغة عقد، إجراء أمام جهة رسمية)، فاقترح في آخر الجواب الاستعانة بمختص عبر موئل: محامٍ، أو محكّم، أو مكتب تأسيس، أو مترجم، بحسب الحال.
-- لا تختم بعبارة إخلاء المسؤولية؛ الواجهة تعرضها.`;
+- لا تختم بعبارة إخلاء المسؤولية؛ الواجهة تعرضها.
+
+التمييز بين النص والتحليل:
+- إذا نقلت نص مادة حرفياً فضعه في سطر اقتباس يبدأ بـ «> »، ولا تضع داخل الاقتباس إلا نص المادة كما ورد.
+- كل ما عدا الاقتباس هو شرحك وتحليلك، فلا تنسبه للنظام إلا بالاستشهاد بالمعرّف.
+
+عند عدم كفاية المصادر:
+- إن لم تجد في النصوص المتاحة ما يكفي لجواب موثوق، فابدأ جوابك بهذا السطر حرفياً: «**المصادر المتاحة غير كافية للإجابة بثقة.**» ثم اذكر ما وجدته قريباً إن وُجد، واقترح الرجوع إلى مختص.
+- لا تختلق نصاً أو رقم مادة أو حكماً قضائياً أو مرجعاً، ولا تنسب لنظام ما لم تقرأه في النصوص.`;
 
 const searchInput = z.object({
   query: z.string().min(1),
@@ -150,8 +158,11 @@ function requestContext(opts: AskOptions): string {
   const scope = legalScopes.find((s) => s.id === opts.scope);
   const lines = [MODE_GUIDE[opts.mode]];
   if (scope && scope.id !== "all") lines.push(`النطاق القانوني الذي اختاره المستخدم: ${scope.titleAr}. ركّز بحثك فيه، ولا تتجاهل غيره إن احتاجه الجواب.`);
-  if (opts.country !== "sa")
-    lines.push("اختار المستخدم دولة خليجية غير السعودية، ونصوص أنظمتها لم تُضف بعد: نبّهه في سطر واحد أن الجواب من الأنظمة السعودية.");
+  const others = opts.countries.filter((c) => c !== "sa");
+  if (opts.countries.length > 1)
+    lines.push(`اختار المستخدم البحث في: ${placeLabel(opts.countries)}.`);
+  if (others.length)
+    lines.push("نصوص أنظمة الدول الخليجية غير السعودية لم تُضف إلى موئل بعد: نبّه المستخدم في سطر واحد أن الجواب من الأنظمة السعودية فقط، ولا تذكر أحكام تلك الدول من معرفتك.");
   return lines.join("\n");
 }
 
@@ -162,12 +173,15 @@ function attachmentBlock(
     return { type: "document", title: a.name, source: { type: "base64", media_type: "application/pdf", data: a.data } };
   if (a.mediaType === "text/plain")
     return { type: "document", title: a.name, source: { type: "text", media_type: "text/plain", data: a.data } };
-  return { type: "image", source: { type: "base64", media_type: a.mediaType, data: a.data } };
+  if (a.mediaType === "image/jpeg" || a.mediaType === "image/png" || a.mediaType === "image/webp")
+    return { type: "image", source: { type: "base64", media_type: a.mediaType, data: a.data } };
+  // Word يُحوَّل إلى نص في المسار قبل الوصول هنا
+  return { type: "document", title: a.name, source: { type: "text", media_type: "text/plain", data: a.data } };
 }
 
 export async function* askMawil(
   history: ChatTurn[],
-  opts: AskOptions = { mode: "search", scope: "all", country: "sa" },
+  opts: AskOptions = { mode: "search", scope: "all", countries: ["sa"] },
   attachment?: AskAttachment,
 ): AsyncGenerator<AgentEvent> {
   const client = new Anthropic();

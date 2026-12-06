@@ -1,120 +1,124 @@
 "use client";
 
-import { useSyncExternalStore } from "react";
-import type { CitedArticle, SearchMode } from "@mawil/shared";
+import { useCallback, useEffect, useState } from "react";
+import type { CitedArticle } from "@mawil/shared";
+import { useAuth } from "@/components/auth/AuthProvider";
+import { supabase } from "@/lib/supabase/client";
 
 /**
- * «مساحتي»: ما يحفظه المستخدم من أبحاث ونصوص ومستندات وملاحظات.
- * تُحفظ الآن في المتصفح، وتنتقل إلى الحساب عند فتح الحسابات (نفس الشكل).
+ * «مساحتي» في قاعدة البيانات: ملفات بحثية، وعناصر محفوظة، ومحادثات، ونشاط.
+ * كل الوصول محمي بسياسات الصفوف: لا يرى المستخدم إلا بياناته.
  */
-export interface SavedConversation {
+export type ItemKind = "article" | "law" | "answer" | "ruling" | "research" | "provider" | "note" | "document" | "quote";
+
+export interface SavedItem {
+  id: string;
+  folder_id: string | null;
+  kind: ItemKind;
+  ref_id: string | null;
+  title: string;
+  body: string | null;
+  meta: Record<string, unknown>;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface Folder {
   id: string;
   title: string;
-  mode: SearchMode;
-  scope: string;
-  country: string;
-  turns: { role: "user" | "assistant"; content: string; articles?: CitedArticle[] }[];
-  savedAt: number;
+  description: string | null;
+  updated_at: string;
 }
-export interface SavedText extends CitedArticle {
-  savedAt: number;
-}
-export interface SavedDocument {
-  id: string;
-  name: string;
-  mediaType: string;
-  /** الحجم بالبايت تقريباً (المحتوى نفسه لا يُخزَّن) */
-  size: number;
-  savedAt: number;
-}
-export interface Note {
+
+export interface ConversationRow {
   id: string;
   title: string;
-  body: string;
-  /** ربط اختياري بمادة أو بحث */
-  ref?: { kind: "text" | "conversation"; id: string; label: string };
-  updatedAt: number;
-}
-export interface Workspace {
-  conversations: SavedConversation[];
-  texts: SavedText[];
-  documents: SavedDocument[];
-  notes: Note[];
+  folder_id: string | null;
+  options: { mode?: string; scope?: string; countries?: string[] };
+  turns: { role: "user" | "assistant"; content: string; articles?: CitedArticle[]; error?: boolean }[];
+  updated_at: string;
 }
 
-const KEY = "mawil:workspace:v1";
-const EMPTY: Workspace = { conversations: [], texts: [], documents: [], notes: [] };
-const listeners = new Set<() => void>();
-let cache: Workspace | null = null;
-
-function read(): Workspace {
-  if (cache) return cache;
-  try {
-    const raw = localStorage.getItem(KEY);
-    cache = raw ? { ...EMPTY, ...(JSON.parse(raw) as Partial<Workspace>) } : EMPTY;
-  } catch {
-    cache = EMPTY;
-  }
-  return cache;
-}
-
-function write(next: Workspace) {
-  cache = next;
-  try {
-    localStorage.setItem(KEY, JSON.stringify(next));
-  } catch {
-    // المساحة ممتلئة: نبقي النسخة في الذاكرة
-  }
-  listeners.forEach((l) => l());
-}
-
-function subscribe(l: () => void) {
-  listeners.add(l);
-  const onStorage = (e: StorageEvent) => {
-    if (e.key === KEY) {
-      cache = null;
-      l();
-    }
-  };
-  window.addEventListener("storage", onStorage);
-  return () => {
-    listeners.delete(l);
-    window.removeEventListener("storage", onStorage);
-  };
-}
-
-export function useWorkspace(): Workspace {
-  return useSyncExternalStore(subscribe, read, () => EMPTY);
-}
-
-export const uid = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
-
-export const workspace = {
-  get: read,
-  saveConversation(c: Omit<SavedConversation, "savedAt">) {
-    const w = read();
-    write({ ...w, conversations: [{ ...c, savedAt: Date.now() }, ...w.conversations.filter((x) => x.id !== c.id)] });
-  },
-  toggleText(a: CitedArticle) {
-    const w = read();
-    const has = w.texts.some((t) => t.id === a.id);
-    write({
-      ...w,
-      texts: has ? w.texts.filter((t) => t.id !== a.id) : [{ ...a, savedAt: Date.now() }, ...w.texts],
-    });
-  },
-  hasText: (id: string) => read().texts.some((t) => t.id === id),
-  saveDocument(d: Omit<SavedDocument, "id" | "savedAt">) {
-    const w = read();
-    if (w.documents.some((x) => x.name === d.name && x.size === d.size)) return;
-    write({ ...w, documents: [{ ...d, id: uid(), savedAt: Date.now() }, ...w.documents] });
-  },
-  upsertNote(n: Omit<Note, "updatedAt">) {
-    const w = read();
-    write({ ...w, notes: [{ ...n, updatedAt: Date.now() }, ...w.notes.filter((x) => x.id !== n.id)] });
-  },
-  remove(kind: keyof Workspace, id: string) {
-    const w = read();
-    write({ ...w, [kind]: (w[kind] as { id: string }[]).filter((x) => x.id !== id) });
-  },
+export const itemKindLabel: Record<ItemKind, string> = {
+  article: "مادة",
+  law: "نظام",
+  answer: "إجابة",
+  ruling: "حكم",
+  research: "بحث",
+  provider: "مختص",
+  note: "ملاحظة",
+  document: "مستند",
+  quote: "اقتباس",
 };
+
+export async function saveItem(item: {
+  kind: ItemKind;
+  title: string;
+  ref_id?: string | null;
+  body?: string | null;
+  meta?: Record<string, unknown>;
+  folder_id?: string | null;
+}) {
+  const { data, error } = await supabase().from("saved_items").insert(item).select().single();
+  if (error) throw error;
+  return data as SavedItem;
+}
+
+export function articleItem(a: CitedArticle) {
+  return {
+    kind: "article" as const,
+    ref_id: a.id,
+    title: a.label,
+    body: a.text,
+    meta: { title: a.title, lawId: a.lawId, sourceAr: a.sourceAr, sourceUrl: a.sourceUrl, page: a.page },
+  };
+}
+
+/** حالة حفظ عنصر بمرجعه (مادة، نظام، مختص) مع زر تبديل */
+export function useSaved(kind: ItemKind, refId: string | undefined) {
+  const { user } = useAuth();
+  const [id, setId] = useState<string | null>(null);
+  useEffect(() => {
+    if (!user || !refId) return;
+    supabase()
+      .from("saved_items")
+      .select("id")
+      .eq("kind", kind)
+      .eq("ref_id", refId)
+      .maybeSingle()
+      .then(({ data }) => setId(data?.id ?? null));
+  }, [user, kind, refId]);
+  const toggle = useCallback(
+    async (item: Parameters<typeof saveItem>[0]) => {
+      if (id) {
+        await supabase().from("saved_items").delete().eq("id", id);
+        setId(null);
+      } else {
+        const row = await saveItem(item);
+        setId(row.id);
+      }
+    },
+    [id],
+  );
+  return { saved: Boolean(id), toggle, signedIn: Boolean(user) };
+}
+
+/** تسجيل نشاط لـ«استكمل من حيث توقفت» (إن كان السجل مفعّلاً) */
+export async function logActivity(entry: { kind: "search" | "law" | "article" | "request"; title: string; href: string; ref_id?: string }) {
+  try {
+    const db = supabase();
+    const { data: u } = await db.auth.getUser();
+    if (!u.user) return;
+    const { data: p } = await db.from("profiles").select("activity_enabled").eq("id", u.user.id).single();
+    if (!p?.activity_enabled) return;
+    // نُبقي آخر زيارة لكل مرجع فقط
+    if (entry.ref_id) await db.from("activity").delete().eq("kind", entry.kind).eq("ref_id", entry.ref_id);
+    await db.from("activity").insert(entry);
+  } catch {
+    // السجل اختياري ولا يعطّل الصفحة
+  }
+}
+
+export function loginHref() {
+  return `/login?next=${encodeURIComponent(typeof window === "undefined" ? "/" : window.location.pathname + window.location.search)}`;
+}

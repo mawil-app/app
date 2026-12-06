@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Alexandria, IBM_Plex_Sans_Arabic } from "next/font/google";
 import { brand } from "@mawil/shared";
 import Onboarding from "@/components/Onboarding";
+import AuthProvider from "@/components/auth/AuthProvider";
 import "./globals.css";
 
 const plexArabic = IBM_Plex_Sans_Arabic({
@@ -36,8 +37,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${plexArabic.variable} ${alexandria.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
-        {children}
-        <Onboarding />
+        <AuthProvider>
+          {children}
+          <Onboarding />
+        </AuthProvider>
       </body>
     </html>
   );
