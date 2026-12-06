@@ -2,12 +2,12 @@
 
 /* ألوان الهوية المعتمدة (انظر palette في @mawil/shared) */
 :root {
-  --bg: #fcfbf8;
+  --bg: #f8f7f3;
   --bg-2: #ffffff;
-  --ivory: #f7f1e6;
-  --ink: #1e2648;
-  --ink-soft: #4b5275;
-  --ink-dim: #8c84a6;
+  --ivory: #f3eee4;
+  --ink: #1a2142;
+  --ink-soft: #3f4668;
+  --ink-dim: #6f6990;
   --brand: #34477f;
   --brand-hi: #4a5e9c;
   --brand-lo: #1e2648;
@@ -28,7 +28,9 @@
   --color-mauve: var(--mauve);
   --color-lav: var(--lav);
   --font-sans: var(--font-plex-arabic);
-  --font-display: var(--font-alexandria);
+  /* العناوين بخط IBM Plex Sans Arabic، و Alexandria لاسم موئل فقط */
+  --font-display: var(--font-plex-arabic);
+  --font-brand: var(--font-alexandria);
 }
 
 html {
@@ -91,6 +93,32 @@ body {
   animation: fade-up 0.45s ease-out both;
 }
 
+@keyframes pop {
+  from { opacity: 0; transform: translateY(4px) scale(0.97); }
+  to { opacity: 1; transform: none; }
+}
+.pop {
+  animation: pop 0.18s ease-out both;
+}
+
+@keyframes sheet {
+  from { opacity: 0; transform: translateY(24px); }
+  to { opacity: 1; transform: none; }
+}
+.sheet {
+  animation: sheet 0.28s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+/* اختيار عنصر: نبضة قصيرة */
+@keyframes select-pulse {
+  0% { transform: scale(1); }
+  40% { transform: scale(0.96); }
+  100% { transform: scale(1); }
+}
+.select-pulse {
+  animation: select-pulse 0.25s ease-out;
+}
+
 @keyframes shimmer {
   from { background-position: 200% 0; }
   to { background-position: -200% 0; }
@@ -102,14 +130,14 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .fade-up, .shimmer { animation: none; }
+  .fade-up, .shimmer, .pop, .sheet, .select-pulse { animation: none; }
   html { scroll-behavior: auto; }
 }
 
 /* تنسيق جواب «اسأل موئل» */
 .answer h1, .answer h2, .answer h3 {
-  font-family: var(--font-alexandria);
-  font-weight: 700;
+  font-family: var(--font-plex-arabic);
+  font-weight: 600;
   color: var(--brand);
   margin: 1.1em 0 0.4em;
 }

@@ -19,6 +19,19 @@ export const countries: readonly Country[] = [
   { code: "OM", slug: "om", nameAr: "عُمان", libraryReady: false },
 ];
 
+/** المدن الرئيسة لكل دولة (لتحديد مكان تقديم الخدمة) */
+export const cities: Record<string, readonly string[]> = {
+  sa: ["الرياض", "جدة", "مكة المكرمة", "المدينة المنورة", "الدمام", "الخبر", "أبها", "تبوك", "بريدة"],
+  ae: ["أبوظبي", "دبي", "الشارقة", "عجمان", "رأس الخيمة", "العين"],
+  kw: ["مدينة الكويت", "حولي", "الفروانية", "الأحمدي", "الجهراء"],
+  qa: ["الدوحة", "الريان", "الوكرة", "الخور"],
+  bh: ["المنامة", "المحرق", "الرفاع", "مدينة عيسى"],
+  om: ["مسقط", "صلالة", "صحار", "نزوى"],
+};
+
+/** خيار تقديم الخدمة عن بُعد */
+export const REMOTE_CITY = "عن بُعد";
+
 export function countryBySlug(slug: string): Country | undefined {
   return countries.find((c) => c.slug === slug);
 }
@@ -39,7 +52,18 @@ export const serviceModes = [
   { id: "request", titleAr: "اطلب خدمة", descriptionAr: "حدّد احتياجك واستقبل عروضاً من المختصين." },
 ] as const;
 
-export type ServiceMode = (typeof serviceModes)[number]["id"];
+export type ServiceMode = (typeof serviceModes)[number]["id"] | "clause";
+
+/** مسارات خاصة بالتحكيم بدل المسارين العامّين */
+export const arbitrationModes: readonly { id: ServiceMode; titleAr: string; descriptionAr: string }[] = [
+  { id: "find", titleAr: "اختر محكّماً", descriptionAr: "تصفّح ملفات المحكّمين حسب نوع النزاع والخبرة." },
+  {
+    id: "request",
+    titleAr: "اطلب تشكيل هيئة تحكيم",
+    descriptionAr: "صف النزاع واستقبل ترشيحات محكّمين أو مراكز تحكيم.",
+  },
+  { id: "clause", titleAr: "صياغة شرط تحكيم", descriptionAr: "اكتب شرط تحكيم سليماً لعقدك بمساعدة موئل." },
+];
 
 /** شرائح المقدمة التعريفية عند أول استخدام */
 export const onboardingSlides = [

@@ -35,3 +35,60 @@ export const services: readonly ServiceInfo[] = [
     featured: false,
   },
 ];
+
+/** حقل يتكيّف مع طبيعة الخدمة (التخصص، نوع النزاع، اللغة…) */
+export interface ServiceField {
+  id: string;
+  labelAr: string;
+  options: readonly string[];
+}
+
+/** خيارات كل خدمة بعد اختيار الدولة */
+export const serviceFields: Record<ProviderKind, { cityLabelAr: string; remote: boolean; fields: readonly ServiceField[] }> = {
+  translator: {
+    cityLabelAr: "المدينة",
+    remote: true,
+    fields: [
+      {
+        id: "lang",
+        labelAr: "لغة الترجمة",
+        options: ["الإنجليزية", "الفرنسية", "الأردية", "الصينية", "التركية", "الإسبانية", "الألمانية"],
+      },
+      { id: "doc", labelAr: "نوع المستند", options: ["عقود", "أحكام قضائية", "وكالات", "شهادات ووثائق", "سجلات تجارية"] },
+    ],
+  },
+  lawyer: {
+    cityLabelAr: "المدينة",
+    remote: true,
+    fields: [
+      {
+        id: "spec",
+        labelAr: "التخصص",
+        options: ["تجاري وشركات", "عمالي", "أحوال شخصية", "جزائي", "عقاري", "إداري", "ملكية فكرية", "تنفيذ"],
+      },
+    ],
+  },
+  formation: {
+    cityLabelAr: "مقر الكيان",
+    remote: false,
+    fields: [
+      {
+        id: "entity",
+        labelAr: "نوع الكيان",
+        options: ["ذات مسؤولية محدودة", "مساهمة مبسطة", "مؤسسة فردية", "فرع شركة أجنبية", "شركة مهنية"],
+      },
+    ],
+  },
+  arbitrator: {
+    cityLabelAr: "مقر التحكيم",
+    remote: true,
+    fields: [
+      {
+        id: "dispute",
+        labelAr: "نوع النزاع",
+        options: ["تجاري", "إنشاءات ومقاولات", "عقود حكومية", "شراكات", "عقار", "تقنية", "بحري"],
+      },
+      { id: "kind", labelAr: "نوع التحكيم", options: ["مؤسسي (عبر مركز تحكيم)", "حر (خاص)", "لم أقرر بعد"] },
+    ],
+  },
+};

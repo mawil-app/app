@@ -1,48 +1,61 @@
 "use client";
 
-import {
-  ArrowLeft,
-  BookMarked,
-  Check,
-  ChevronDown,
-  FileStack,
-  GraduationCap,
-  Landmark,
-  Library,
-  Search,
-  Send,
-  Briefcase,
-  UserSearch,
-} from "lucide-react";
+import { ArrowLeft, Check } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import {
+  REMOTE_CITY,
+  arbitrationModes,
+  cities,
   countries,
   librarySections,
+  serviceFields,
   serviceModes,
   services,
   type LibrarySection,
   type ProviderKind,
 } from "@mawil/shared";
-import { serviceIcons } from "@/lib/ui";
+import { setPendingAsk } from "@/lib/pendingAsk";
 import Flag from "./Flag";
+import SearchComposer, { type ComposerState } from "./SearchComposer";
+import {
+  IconArbitration,
+  IconCirculars,
+  IconClause,
+  IconFind,
+  IconFormation,
+  IconLaws,
+  IconLawyer,
+  IconRequest,
+  IconResearch,
+  IconRulings,
+  IconTranslation,
+} from "./icons/MawilIcons";
 
 type Track = "library" | "services";
 
-const sectionIcons: Record<LibrarySection, typeof Search> = {
-  laws: Landmark,
-  circulars: FileStack,
-  rulings: BookMarked,
-  research: GraduationCap,
+const sectionIcons: Record<LibrarySection, typeof IconLaws> = {
+  laws: IconLaws,
+  circulars: IconCirculars,
+  rulings: IconRulings,
+  research: IconResearch,
 };
+
+const serviceIcons: Record<ProviderKind, typeof IconLaws> = {
+  translator: IconTranslation,
+  arbitrator: IconArbitration,
+  formation: IconFormation,
+  lawyer: IconLawyer,
+};
+
+const modeIcons = { find: IconFind, request: IconRequest, clause: IconClause } as const;
 
 export default function HomeExplorer() {
   const router = useRouter();
-  const [q, setQ] = useState("");
-  const [country, setCountry] = useState("sa");
+  const [search, setSearch] = useState<ComposerState>({ q: "", mode: "search", scope: "all", country: "sa" });
+  const [leaving, setLeaving] = useState(false);
   const [track, setTrack] = useState<Track>("library");
-  const [service, setService] = useState<ProviderKind | null>(null);
   const tracksRef = useRef<HTMLDivElement>(null);
 
   // روابط القائمة العلوية: /#library و /#services
@@ -59,60 +72,50 @@ export default function HomeExplorer() {
     return () => window.removeEventListener("hashchange", sync);
   }, []);
 
-  const current = countries.find((c) => c.slug === country)!;
+  function submit() {
+    const { q, attachment, ...options } = search;
+    setPendingAsk({ q: q.trim(), options, attachment });
+    setLeaving(true);
+    // انتقال انسيابي إلى مساحة النتائج
+    setTimeout(() => router.push("/ask"), 220);
+  }
+
+  const switchTrack = (t: Track) => {
+    setTrack(t);
+    history.replaceState(null, "", `#${t}`);
+  };
 
   return (
     <div className="mx-auto w-full max-w-4xl">
-      {/* مربع البحث */}
-      <form
-        onSubmit={(e) => {
-          e.preventDefault();
-          if (q.trim()) router.push(`/ask?q=${encodeURIComponent(q.trim())}`);
-        }}
-        className="brand-border glass flex items-center gap-2 rounded-2xl p-2"
-      >
-        <Search className="ms-3 size-5 shrink-0 text-ink-dim" />
-        <input
-          value={q}
-          onChange={(e) => setQ(e.target.value)}
-          placeholder="ابحث أو اسأل عن أي نظام…"
-          className="min-w-0 flex-1 bg-transparent px-2 py-3 text-lg text-ink placeholder:text-ink-dim focus:outline-none"
+      <div className={`transition duration-200 ${leaving ? "-translate-y-2 scale-[0.99] opacity-0" : ""}`}>
+        <SearchComposer
+          variant="hero"
+          state={search}
+          onChange={(s) => setSearch(s)}
+          onSubmit={submit}
+          busy={leaving}
         />
-        <button
-          type="submit"
-          className="flex shrink-0 items-center gap-2 rounded-xl bg-brand px-5 py-3 font-semibold text-ivory transition hover:bg-brand-lo"
-        >
-          <span className="hidden sm:inline">ابحث</span>
-          <ArrowLeft className="size-5" />
-        </button>
-      </form>
-
-      <div className="mt-3 flex flex-wrap items-center gap-3">
-        <CountrySelect value={country} onChange={setCountry} />
-        {!current.libraryReady && (
-          <span className="text-sm text-ink-dim">
-            محتوى {current.nameAr} قيد الإضافة، والبحث حالياً في الأنظمة السعودية.
-          </span>
-        )}
       </div>
 
-      {/* المساران */}
-      <div ref={tracksRef} className="mt-14 scroll-mt-24">
-        <div className="mx-auto grid max-w-md grid-cols-2 gap-1 rounded-2xl bg-ivory p-1.5 ring-1 ring-ink/5">
+      <div ref={tracksRef} className="mt-14 scroll-mt-20">
+        {/* المساران */}
+        <div className="relative mx-auto grid max-w-sm grid-cols-2 rounded-2xl bg-ivory p-1.5 ring-1 ring-ink/5">
+          <span
+            className="absolute inset-y-1.5 w-[calc(50%-0.375rem)] rounded-xl bg-bg-2 shadow-sm ring-1 ring-ink/5 transition-[inset-inline-start] duration-300 ease-out"
+            style={{ insetInlineStart: track === "library" ? "0.375rem" : "50%" }}
+          />
           {(
             [
-              ["library", "المكتبة", Library],
-              ["services", "الخدمات", Briefcase],
+              ["library", "المكتبة", IconLaws],
+              ["services", "الخدمات", IconLawyer],
             ] as const
           ).map(([id, label, Icon]) => (
             <button
               key={id}
-              onClick={() => {
-                setTrack(id);
-                history.replaceState(null, "", `#${id}`);
-              }}
-              className={`flex items-center justify-center gap-2 rounded-xl py-3 font-display text-lg font-semibold transition ${
-                track === id ? "bg-bg-2 text-brand shadow-sm ring-1 ring-ink/5" : "text-ink-dim hover:text-ink"
+              onClick={() => switchTrack(id)}
+              aria-pressed={track === id}
+              className={`relative z-10 flex items-center justify-center gap-2 rounded-xl py-2.5 font-display text-base font-semibold transition ${
+                track === id ? "text-brand" : "text-ink-dim hover:text-ink"
               }`}
             >
               <Icon className="size-5" />
@@ -122,144 +125,197 @@ export default function HomeExplorer() {
         </div>
 
         <div key={track} className="fade-up mt-8">
-          {track === "library" ? (
-            <>
-              <StepTitle n={1} text="اختر الدولة" />
-              <CountryGrid value={country} onChange={setCountry} />
-              <StepTitle n={2} text={`مكتبة ${current.nameAr}`} />
-              <div className="grid gap-3 sm:grid-cols-2">
-                {librarySections.map((s) => {
-                  const Icon = sectionIcons[s.id];
-                  const ready = current.libraryReady && s.id === "laws";
-                  const body = (
-                    <>
-                      <div
-                        className={`flex size-12 shrink-0 items-center justify-center rounded-xl ${ready ? "bg-brand text-ivory" : "bg-lav/25 text-mauve"}`}
-                      >
-                        <Icon className="size-6" />
-                      </div>
-                      <div className="min-w-0 flex-1">
-                        <div className="flex items-center gap-2 font-display text-lg font-semibold text-ink">
-                          {s.titleAr}
-                          {!ready && <Soon />}
-                        </div>
-                        <div className="mt-0.5 text-sm text-ink-soft">{s.descriptionAr}</div>
-                      </div>
-                      {ready && <ArrowLeft className="size-5 text-brand" />}
-                    </>
-                  );
-                  return ready ? (
-                    <Link
-                      key={s.id}
-                      href={`/library/${country}`}
-                      className="glass flex items-center gap-4 rounded-2xl p-4 transition hover:-translate-y-0.5 hover:border-brand/30"
-                    >
-                      {body}
-                    </Link>
-                  ) : (
-                    <div key={s.id} className="glass flex items-center gap-4 rounded-2xl p-4 opacity-75">
-                      {body}
-                    </div>
-                  );
-                })}
-              </div>
-            </>
-          ) : (
-            <>
-              <StepTitle n={1} text="حدّد مكان تقديم الخدمة" />
-              <CountryGrid value={country} onChange={setCountry} />
-              <StepTitle n={2} text="اختر الخدمة" />
-              <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-                {services.map((s) => {
-                  const Icon = serviceIcons[s.kind];
-                  const on = service === s.kind;
-                  return (
-                    <button
-                      key={s.kind}
-                      onClick={() => setService(on ? null : s.kind)}
-                      className={`glass flex flex-col items-center gap-3 rounded-2xl px-3 py-5 text-center transition hover:-translate-y-0.5 ${on ? "!border-brand ring-2 ring-brand/20" : ""}`}
-                    >
-                      <div
-                        className={`flex size-14 items-center justify-center rounded-2xl transition ${on ? "bg-brand text-ivory" : "bg-lav/25 text-brand"}`}
-                      >
-                        <Icon className="size-7" />
-                      </div>
-                      <span className="font-display font-semibold text-ink">{s.titleAr}</span>
-                    </button>
-                  );
-                })}
-              </div>
-              {service && (
-                <div key={service} className="fade-up">
-                  <StepTitle n={3} text="كيف تحب أن تبدأ؟" />
-                  <div className="grid gap-3 sm:grid-cols-2">
-                    {serviceModes.map((m) => {
-                      const Icon = m.id === "find" ? UserSearch : Send;
-                      return (
-                        <Link
-                          key={m.id}
-                          href={`/services/${service}/${m.id}/${country}`}
-                          className="glass flex items-center gap-4 rounded-2xl p-5 transition hover:-translate-y-0.5 hover:border-brand/30"
-                        >
-                          <div className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-brand text-ivory">
-                            <Icon className="size-6" />
-                          </div>
-                          <div className="flex-1">
-                            <div className="font-display text-lg font-semibold text-ink">{m.titleAr}</div>
-                            <div className="mt-0.5 text-sm text-ink-soft">{m.descriptionAr}</div>
-                          </div>
-                          <ArrowLeft className="size-5 text-brand" />
-                        </Link>
-                      );
-                    })}
-                  </div>
-                </div>
-              )}
-            </>
-          )}
+          {track === "library" ? <LibraryPanel /> : <ServicesPanel />}
         </div>
       </div>
     </div>
   );
 }
 
-function StepTitle({ n, text }: { n: number; text: string }) {
+/* ───────── المكتبة ───────── */
+
+function LibraryPanel() {
+  const [country, setCountry] = useState("sa");
+  const current = countries.find((c) => c.slug === country)!;
   return (
-    <div className={`mb-4 flex items-center gap-3 ${n === 1 ? "" : "mt-8"}`}>
-      <span className="flex size-7 items-center justify-center rounded-full bg-lav/30 text-sm font-semibold text-brand">
-        {n.toLocaleString("ar-SA")}
-      </span>
-      <h3 className="font-display text-xl font-semibold text-ink">{text}</h3>
+    <div>
+      <Label>الدولة</Label>
+      <CountryChips value={country} onChange={setCountry} />
+      <div key={country} className="mt-6 grid gap-3 sm:grid-cols-2">
+        {librarySections.map((s, i) => {
+          const Icon = sectionIcons[s.id];
+          const ready = current.libraryReady && s.id === "laws";
+          const inner = (
+            <>
+              <div
+                className={`flex size-14 shrink-0 items-center justify-center rounded-2xl transition ${
+                  ready ? "bg-brand/[0.06] text-brand group-hover:bg-brand/10" : "bg-ink/[0.03] text-mauve"
+                }`}
+              >
+                <Icon className="size-8 transition group-hover:scale-110" />
+              </div>
+              <div className="min-w-0 flex-1">
+                <div className="flex items-center gap-2 font-display text-[1.05rem] font-semibold text-ink">
+                  {s.titleAr}
+                  {!ready && <Soon />}
+                </div>
+                <div className="mt-0.5 text-sm text-ink-soft">{s.descriptionAr}</div>
+              </div>
+              {ready && <ArrowLeft className="size-5 text-brand transition group-hover:-translate-x-1" />}
+            </>
+          );
+          const cls = "fade-up group flex items-center gap-4 rounded-2xl border bg-bg-2 p-4 transition";
+          return ready ? (
+            <Link
+              key={s.id}
+              href={`/library/${country}`}
+              style={{ animationDelay: `${i * 50}ms` }}
+              className={`${cls} border-ink/8 hover:-translate-y-0.5 hover:border-brand/30 hover:shadow-[0_16px_30px_-24px_rgba(30,38,72,0.5)]`}
+            >
+              {inner}
+            </Link>
+          ) : (
+            <div key={s.id} style={{ animationDelay: `${i * 50}ms` }} className={`${cls} border-ink/5 opacity-80`}>
+              {inner}
+            </div>
+          );
+        })}
+      </div>
     </div>
   );
 }
 
-function Soon() {
+/* ───────── الخدمات ───────── */
+
+function ServicesPanel() {
+  const [country, setCountry] = useState("sa");
+  const [service, setService] = useState<ProviderKind | null>(null);
+  const [city, setCity] = useState<string | null>(null);
+  const [picks, setPicks] = useState<Record<string, string>>({});
+
+  const config = service ? serviceFields[service] : null;
+  const modes = service === "arbitrator" ? arbitrationModes : serviceModes;
+  const cityOptions = config ? [...cities[country], ...(config.remote ? [REMOTE_CITY] : [])] : [];
+
+  const query = new URLSearchParams({
+    ...(city ? { city } : {}),
+    ...picks,
+  }).toString();
+
   return (
-    <span className="rounded-full bg-lav/25 px-2 py-0.5 font-sans text-[11px] font-medium text-mauve">قريباً</span>
+    <div>
+      <Label>أين تحتاج الخدمة؟</Label>
+      <CountryChips
+        value={country}
+        onChange={(c) => {
+          setCountry(c);
+          setCity(null);
+        }}
+      />
+
+      <Label className="mt-7">الخدمة</Label>
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+        {services.map((s) => {
+          const Icon = serviceIcons[s.kind];
+          const on = service === s.kind;
+          return (
+            <button
+              key={s.kind}
+              onClick={() => {
+                setService(on ? null : s.kind);
+                setPicks({});
+                setCity(null);
+              }}
+              aria-pressed={on}
+              className={`group flex flex-col items-center gap-3 rounded-2xl border px-3 py-5 text-center transition ${
+                on
+                  ? "select-pulse border-brand bg-brand text-ivory shadow-[0_18px_36px_-22px_rgba(30,38,72,0.8)]"
+                  : "border-ink/8 bg-bg-2 text-brand hover:-translate-y-0.5 hover:border-brand/30"
+              }`}
+            >
+              <Icon className={`size-11 transition group-hover:scale-110 ${on ? "[--lav:#5a6ea8]" : ""}`} />
+              <span className={`text-[0.95rem] font-semibold ${on ? "text-ivory" : "text-ink"}`}>{s.titleAr}</span>
+            </button>
+          );
+        })}
+      </div>
+
+      {service && config && (
+        <div key={service} className="fade-up mt-6 rounded-3xl border border-ink/8 bg-bg-2 p-5 sm:p-6">
+          <Label>{config.cityLabelAr}</Label>
+          <Chips options={cityOptions} value={city} onChange={setCity} />
+          {config.fields.map((f) => (
+            <div key={f.id} className="mt-5">
+              <Label>{f.labelAr}</Label>
+              <Chips
+                options={f.options}
+                value={picks[f.id] ?? null}
+                onChange={(v) => setPicks((p) => ({ ...p, [f.id]: v }))}
+              />
+            </div>
+          ))}
+
+          <div className={`mt-7 grid gap-3 ${modes.length === 3 ? "sm:grid-cols-3" : "sm:grid-cols-2"}`}>
+            {modes.map((m) => {
+              const Icon = modeIcons[m.id];
+              const href =
+                m.id === "clause"
+                  ? `/ask?q=${encodeURIComponent(
+                      `ساعدني في صياغة شرط تحكيم لعقد${picks.dispute ? ` ${picks.dispute}` : ""}${
+                        city && city !== REMOTE_CITY ? `، ومقر التحكيم ${city}` : ""
+                      }${picks.kind ? `، والتحكيم ${picks.kind}` : ""}، مع بيان ما يشترطه نظام التحكيم لصحته.`,
+                    )}`
+                  : `/services/${service}/${m.id}/${country}${query ? `?${query}` : ""}`;
+              return (
+                <Link
+                  key={m.id}
+                  href={href}
+                  className="group flex items-start gap-3 rounded-2xl bg-ivory/70 p-4 ring-1 ring-ink/5 transition hover:-translate-y-0.5 hover:bg-ivory hover:ring-brand/30"
+                >
+                  <Icon className="size-10 shrink-0 text-brand transition group-hover:scale-110" />
+                  <div className="flex-1">
+                    <div className="font-display font-semibold text-ink">{m.titleAr}</div>
+                    <div className="mt-0.5 text-sm leading-6 text-ink-soft">{m.descriptionAr}</div>
+                  </div>
+                  <ArrowLeft className="mt-1 size-4 text-brand transition group-hover:-translate-x-1" />
+                </Link>
+              );
+            })}
+          </div>
+        </div>
+      )}
+    </div>
   );
 }
 
-function CountryGrid({ value, onChange }: { value: string; onChange: (v: string) => void }) {
+/* ───────── عناصر مشتركة ───────── */
+
+function Label({ children, className = "" }: { children: React.ReactNode; className?: string }) {
+  return <div className={`mb-3 text-sm font-medium text-ink-dim ${className}`}>{children}</div>;
+}
+
+function Soon() {
+  return <span className="rounded-full bg-lav/25 px-2 py-0.5 font-sans text-[11px] font-medium text-ink-dim">قريباً</span>;
+}
+
+function CountryChips({ value, onChange }: { value: string; onChange: (v: string) => void }) {
   return (
-    <div className="grid grid-cols-3 gap-3 sm:grid-cols-6">
+    <div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1 sm:flex-wrap">
       {countries.map((c) => {
         const on = c.slug === value;
         return (
           <button
             key={c.slug}
             onClick={() => onChange(c.slug)}
-            className={`relative flex flex-col items-center gap-2 rounded-2xl border bg-bg-2 px-2 py-4 transition hover:-translate-y-0.5 ${
-              on ? "border-brand ring-2 ring-brand/15" : "border-ink/8"
+            aria-pressed={on}
+            className={`flex shrink-0 items-center gap-2 rounded-full border py-1.5 ps-1.5 pe-4 text-sm transition active:scale-95 ${
+              on
+                ? "select-pulse border-brand bg-brand text-ivory"
+                : "border-ink/10 bg-bg-2 text-ink-soft hover:border-brand/30 hover:text-ink"
             }`}
           >
-            <Flag slug={c.slug} className="h-8 w-11" />
-            <span className={`text-sm font-medium ${on ? "text-brand" : "text-ink-soft"}`}>{c.nameAr}</span>
-            {on && (
-              <span className="absolute top-2 left-2 flex size-4 items-center justify-center rounded-full bg-brand text-ivory">
-                <Check className="size-3" />
-              </span>
-            )}
+            <Flag slug={c.slug} className="size-6 rounded-full" />
+            {c.nameAr}
           </button>
         );
       })}
@@ -267,55 +323,33 @@ function CountryGrid({ value, onChange }: { value: string; onChange: (v: string)
   );
 }
 
-function CountrySelect({ value, onChange }: { value: string; onChange: (v: string) => void }) {
-  const [open, setOpen] = useState(false);
-  const ref = useRef<HTMLDivElement>(null);
-  const current = countries.find((c) => c.slug === value)!;
-
-  useEffect(() => {
-    if (!open) return;
-    const off = (e: MouseEvent) => !ref.current?.contains(e.target as Node) && setOpen(false);
-    document.addEventListener("mousedown", off);
-    return () => document.removeEventListener("mousedown", off);
-  }, [open]);
-
+function Chips({
+  options,
+  value,
+  onChange,
+}: {
+  options: readonly string[];
+  value: string | null;
+  onChange: (v: string) => void;
+}) {
   return (
-    <div ref={ref} className="relative">
-      <button
-        type="button"
-        onClick={() => setOpen(!open)}
-        aria-haspopup="listbox"
-        aria-expanded={open}
-        className="flex items-center gap-2 rounded-xl border border-ink/10 bg-bg-2 px-3 py-2 text-sm text-ink transition hover:border-brand/30"
-      >
-        <Flag slug={current.slug} className="h-4 w-6" />
-        {current.nameAr}
-        <ChevronDown className={`size-4 text-ink-dim transition ${open ? "rotate-180" : ""}`} />
-      </button>
-      {open && (
-        <ul
-          role="listbox"
-          className="fade-up absolute top-full z-30 mt-2 w-48 overflow-hidden rounded-xl border border-ink/10 bg-bg-2 py-1 shadow-xl shadow-ink/10"
-        >
-          {countries.map((c) => (
-            <li key={c.slug}>
-              <button
-                role="option"
-                aria-selected={c.slug === value}
-                onClick={() => {
-                  onChange(c.slug);
-                  setOpen(false);
-                }}
-                className="flex w-full items-center gap-2.5 px-3 py-2 text-start text-sm text-ink hover:bg-lav/15"
-              >
-                <Flag slug={c.slug} className="h-4 w-6" />
-                <span className="flex-1">{c.nameAr}</span>
-                {c.slug === value && <Check className="size-4 text-brand" />}
-              </button>
-            </li>
-          ))}
-        </ul>
-      )}
+    <div className="flex flex-wrap gap-2">
+      {options.map((o) => {
+        const on = o === value;
+        return (
+          <button
+            key={o}
+            onClick={() => onChange(o)}
+            aria-pressed={on}
+            className={`flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-sm transition active:scale-95 ${
+              on ? "pop border-brand/40 bg-lav/25 font-medium text-brand" : "border-ink/10 text-ink-soft hover:border-brand/30"
+            }`}
+          >
+            {on && <Check className="size-3.5" />}
+            {o}
+          </button>
+        );
+      })}
     </div>
   );
 }
