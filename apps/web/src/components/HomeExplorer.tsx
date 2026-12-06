@@ -5,7 +5,8 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import {
-  REMOTE_CITY,
+  deliveryModes,
+  type DeliveryMode,
   arbitrationModes,
   cities,
   countries,
@@ -24,6 +25,7 @@ import {
   IconCirculars,
   IconClause,
   IconFind,
+  IconTile,
   IconFormation,
   IconLaws,
   IconLawyer,
@@ -147,13 +149,7 @@ function LibraryPanel() {
           const ready = current.libraryReady && s.id === "laws";
           const inner = (
             <>
-              <div
-                className={`flex size-14 shrink-0 items-center justify-center rounded-2xl transition ${
-                  ready ? "bg-brand/[0.06] text-brand group-hover:bg-brand/10" : "bg-ink/[0.03] text-mauve"
-                }`}
-              >
-                <Icon className="size-8 transition group-hover:scale-110" />
-              </div>
+              <IconTile icon={Icon} tone={ready ? "soft" : "muted"} />
               <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-2 font-display text-[1.05rem] font-semibold text-ink">
                   {s.titleAr}
@@ -190,15 +186,17 @@ function LibraryPanel() {
 function ServicesPanel() {
   const [country, setCountry] = useState("sa");
   const [service, setService] = useState<ProviderKind | null>(null);
+  const [delivery, setDelivery] = useState<DeliveryMode>("in-person");
   const [city, setCity] = useState<string | null>(null);
   const [picks, setPicks] = useState<Record<string, string>>({});
 
   const config = service ? serviceFields[service] : null;
   const modes = service === "arbitrator" ? arbitrationModes : serviceModes;
-  const cityOptions = config ? [...cities[country], ...(config.remote ? [REMOTE_CITY] : [])] : [];
+  const deliveryLabel = deliveryModes.find((d) => d.id === delivery)!.titleAr;
 
   const query = new URLSearchParams({
-    ...(city ? { city } : {}),
+    delivery: deliveryLabel,
+    ...(city && delivery === "in-person" ? { city } : {}),
     ...picks,
   }).toString();
 
@@ -225,6 +223,7 @@ function ServicesPanel() {
                 setService(on ? null : s.kind);
                 setPicks({});
                 setCity(null);
+                setDelivery("in-person");
               }}
               aria-pressed={on}
               className={`group flex flex-col items-center gap-3 rounded-2xl border px-3 py-5 text-center transition ${
@@ -233,7 +232,7 @@ function ServicesPanel() {
                   : "border-ink/8 bg-bg-2 text-brand hover:-translate-y-0.5 hover:border-brand/30"
               }`}
             >
-              <Icon className={`size-11 transition group-hover:scale-110 ${on ? "[--lav:#5a6ea8]" : ""}`} />
+              <IconTile icon={Icon} size="lg" tone={on ? "solid" : "soft"} />
               <span className={`text-[0.95rem] font-semibold ${on ? "text-ivory" : "text-ink"}`}>{s.titleAr}</span>
             </button>
           );
@@ -242,8 +241,22 @@ function ServicesPanel() {
 
       {service && config && (
         <div key={service} className="fade-up mt-6 rounded-3xl border border-ink/8 bg-bg-2 p-5 sm:p-6">
-          <Label>{config.cityLabelAr}</Label>
-          <Chips options={cityOptions} value={city} onChange={setCity} />
+          <Label>طريقة تقديم الخدمة</Label>
+          <Segmented
+            options={deliveryModes.filter((d) => d.id === "in-person" || config.remote)}
+            value={delivery}
+            onChange={(d) => setDelivery(d as DeliveryMode)}
+          />
+          <div
+            className={`grid transition-[grid-template-rows,opacity] duration-300 ${
+              delivery === "in-person" ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"
+            }`}
+          >
+            <div className="min-h-0 overflow-hidden">
+              <Label className="mt-5">{config.cityLabelAr}</Label>
+              <Chips options={cities[country]} value={city} onChange={setCity} />
+            </div>
+          </div>
           {config.fields.map((f) => (
             <div key={f.id} className="mt-5">
               <Label>{f.labelAr}</Label>
@@ -262,7 +275,7 @@ function ServicesPanel() {
                 m.id === "clause"
                   ? `/ask?q=${encodeURIComponent(
                       `ساعدني في صياغة شرط تحكيم لعقد${picks.dispute ? ` ${picks.dispute}` : ""}${
-                        city && city !== REMOTE_CITY ? `، ومقر التحكيم ${city}` : ""
+                        city && delivery === "in-person" ? `، ومقر التحكيم ${city}` : ""
                       }${picks.kind ? `، والتحكيم ${picks.kind}` : ""}، مع بيان ما يشترطه نظام التحكيم لصحته.`,
                     )}`
                   : `/services/${service}/${m.id}/${country}${query ? `?${query}` : ""}`;
@@ -272,7 +285,7 @@ function ServicesPanel() {
                   href={href}
                   className="group flex items-start gap-3 rounded-2xl bg-ivory/70 p-4 ring-1 ring-ink/5 transition hover:-translate-y-0.5 hover:bg-ivory hover:ring-brand/30"
                 >
-                  <Icon className="size-10 shrink-0 text-brand transition group-hover:scale-110" />
+                  <IconTile icon={Icon} size="sm" />
                   <div className="flex-1">
                     <div className="font-display font-semibold text-ink">{m.titleAr}</div>
                     <div className="mt-0.5 text-sm leading-6 text-ink-soft">{m.descriptionAr}</div>
@@ -289,6 +302,36 @@ function ServicesPanel() {
 }
 
 /* ───────── عناصر مشتركة ───────── */
+
+function Segmented({
+  options,
+  value,
+  onChange,
+}: {
+  options: readonly { id: string; titleAr: string }[];
+  value: string;
+  onChange: (id: string) => void;
+}) {
+  const idx = Math.max(0, options.findIndex((o) => o.id === value));
+  return (
+    <div className="relative inline-grid rounded-xl bg-ivory p-1 ring-1 ring-ink/5" style={{ gridTemplateColumns: `repeat(${options.length}, minmax(7rem, 1fr))` }}>
+      <span
+        className="absolute inset-y-1 rounded-lg bg-bg-2 shadow-sm ring-1 ring-ink/5 transition-[inset-inline-start] duration-300 ease-out"
+        style={{ width: `calc(${100 / options.length}% - 0.25rem)`, insetInlineStart: `calc(${(100 / options.length) * idx}% + 0.125rem)` }}
+      />
+      {options.map((o) => (
+        <button
+          key={o.id}
+          onClick={() => onChange(o.id)}
+          aria-pressed={o.id === value}
+          className={`relative z-10 rounded-lg px-4 py-2 text-sm font-semibold transition ${o.id === value ? "text-brand" : "text-ink-dim hover:text-ink"}`}
+        >
+          {o.titleAr}
+        </button>
+      ))}
+    </div>
+  );
+}
 
 function Label({ children, className = "" }: { children: React.ReactNode; className?: string }) {
   return <div className={`mb-3 text-sm font-medium text-ink-dim ${className}`}>{children}</div>;

@@ -6,6 +6,13 @@ export interface CitedArticle {
   title: string;
   text: string;
   page: number;
+  /** معرّف النظام لفتحه في المكتبة */
+  lawId?: string;
+  /** اسم الجهة المصدر */
+  sourceAr?: string;
+  /** رابط المصدر الرسمي إن وُجد */
+  sourceUrl?: string;
+  amended?: boolean;
 }
 
 export type AskEvent =

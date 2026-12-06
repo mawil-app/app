@@ -7,16 +7,21 @@ export interface Country {
   nameAr: string;
   /** هل مكتبتها متاحة الآن */
   libraryReady: boolean;
+  /** الإقليم: يسمح بإضافة دول خارج الخليج لاحقاً وتجميعها في الواجهة */
+  region: Region;
 }
+
+export type Region = "gcc" | "mena" | "global";
+export const regions: Record<Region, string> = { gcc: "دول مجلس التعاون", mena: "الشرق الأوسط وشمال أفريقيا", global: "دول أخرى" };
 
 /** دول مجلس التعاون بالترتيب الذي يظهر في الواجهة */
 export const countries: readonly Country[] = [
-  { code: "SA", slug: "sa", nameAr: "السعودية", libraryReady: true },
-  { code: "AE", slug: "ae", nameAr: "الإمارات", libraryReady: false },
-  { code: "KW", slug: "kw", nameAr: "الكويت", libraryReady: false },
-  { code: "QA", slug: "qa", nameAr: "قطر", libraryReady: false },
-  { code: "BH", slug: "bh", nameAr: "البحرين", libraryReady: false },
-  { code: "OM", slug: "om", nameAr: "عُمان", libraryReady: false },
+  { region: "gcc", code: "SA", slug: "sa", nameAr: "السعودية", libraryReady: true },
+  { region: "gcc", code: "AE", slug: "ae", nameAr: "الإمارات", libraryReady: false },
+  { region: "gcc", code: "KW", slug: "kw", nameAr: "الكويت", libraryReady: false },
+  { region: "gcc", code: "QA", slug: "qa", nameAr: "قطر", libraryReady: false },
+  { region: "gcc", code: "BH", slug: "bh", nameAr: "البحرين", libraryReady: false },
+  { region: "gcc", code: "OM", slug: "om", nameAr: "عُمان", libraryReady: false },
 ];
 
 /** المدن الرئيسة لكل دولة (لتحديد مكان تقديم الخدمة) */
@@ -29,8 +34,12 @@ export const cities: Record<string, readonly string[]> = {
   om: ["مسقط", "صلالة", "صحار", "نزوى"],
 };
 
-/** خيار تقديم الخدمة عن بُعد */
-export const REMOTE_CITY = "عن بُعد";
+/** طريقة تقديم الخدمة: منفصلة عن المدينة */
+export const deliveryModes = [
+  { id: "in-person", titleAr: "حضورياً" },
+  { id: "remote", titleAr: "عن بُعد" },
+] as const;
+export type DeliveryMode = (typeof deliveryModes)[number]["id"];
 
 export function countryBySlug(slug: string): Country | undefined {
   return countries.find((c) => c.slug === slug);

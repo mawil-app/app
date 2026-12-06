@@ -153,3 +153,34 @@ export const IconAttach = (p: P) => (
     <path d="m26 15.5-9.4 9.4a6 6 0 0 1-8.5-8.5l9.9-9.9a4 4 0 0 1 5.7 5.7l-9.9 9.9a2 2 0 0 1-2.8-2.8l8.5-8.5" />
   </Base>
 );
+
+/**
+ * إطار الأيقونة بشكل قوس الشعار (أعلى مقوّس وقاعدة مستقيمة): علامة هوية موحّدة.
+ * tone: soft للحالة العادية، solid عند التحديد، muted لما لم يُطلق بعد.
+ */
+export function IconTile({
+  icon: Icon,
+  size = "md",
+  tone = "soft",
+  className = "",
+}: {
+  icon: (p: P) => React.ReactNode;
+  size?: "sm" | "md" | "lg";
+  tone?: "soft" | "solid" | "muted";
+  className?: string;
+}) {
+  const box = { sm: "h-11 w-10", md: "h-14 w-12", lg: "h-16 w-14" }[size];
+  const glyph = { sm: "size-6", md: "size-8", lg: "size-9" }[size];
+  const color = {
+    soft: "bg-lav/20 text-brand ring-1 ring-brand/10 group-hover:bg-lav/35",
+    solid: "bg-ivory/15 text-ivory ring-1 ring-ivory/25 [--lav:#5a6ea8]",
+    muted: "bg-ink/[0.04] text-mauve ring-1 ring-ink/5",
+  }[tone];
+  return (
+    <span
+      className={`relative flex shrink-0 items-end justify-center rounded-t-full rounded-b-lg pb-2 transition-colors duration-300 ${box} ${color} ${className}`}
+    >
+      <Icon className={`${glyph} transition-transform duration-300 group-hover:-translate-y-0.5`} />
+    </span>
+  );
+}

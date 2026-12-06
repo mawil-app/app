@@ -1,7 +1,7 @@
 import "server-only";
 import Anthropic from "@anthropic-ai/sdk";
 import { z } from "zod";
-import { legalScopes, type AskAttachment, type AskEvent, type AskOptions, type AskTurn, type CitedArticle } from "@mawil/shared";
+import { legalScopes, sourceById, type AskAttachment, type AskEvent, type AskOptions, type AskTurn, type CitedArticle } from "@mawil/shared";
 import { articleLabel, getLawIndex, LAWS, type LawArticle } from "./laws";
 
 /** «اسأل موئل»: وكيل يبحث في نصوص الأنظمة ثم يجيب مستشهداً بالمواد */
@@ -155,10 +155,14 @@ function requestContext(opts: AskOptions): string {
   return lines.join("\n");
 }
 
-function attachmentBlock(a: AskAttachment): Anthropic.Beta.Messages.BetaRequestDocumentBlock {
-  return a.mediaType === "application/pdf"
-    ? { type: "document", title: a.name, source: { type: "base64", media_type: "application/pdf", data: a.data } }
-    : { type: "document", title: a.name, source: { type: "text", media_type: "text/plain", data: a.data } };
+function attachmentBlock(
+  a: AskAttachment,
+): Anthropic.Beta.Messages.BetaRequestDocumentBlock | Anthropic.Beta.Messages.BetaImageBlockParam {
+  if (a.mediaType === "application/pdf")
+    return { type: "document", title: a.name, source: { type: "base64", media_type: "application/pdf", data: a.data } };
+  if (a.mediaType === "text/plain")
+    return { type: "document", title: a.name, source: { type: "text", media_type: "text/plain", data: a.data } };
+  return { type: "image", source: { type: "base64", media_type: a.mediaType, data: a.data } };
 }
 
 export async function* askMawil(
@@ -218,7 +222,20 @@ export async function* askMawil(
       const articles: CitedArticle[] = citedIds
         .map((id) => seen.get(id) ?? index.get(id))
         .filter((a): a is LawArticle => Boolean(a))
-        .map((a) => ({ id: a.id, label: articleLabel(a), title: a.title, text: a.text, page: a.page }));
+        .map((a) => {
+          const law = LAWS[a.lawId];
+          return {
+            id: a.id,
+            label: articleLabel(a),
+            title: a.title,
+            text: a.text,
+            page: a.page,
+            lawId: a.lawId,
+            sourceAr: law ? sourceById(law.source)?.shortAr : undefined,
+            sourceUrl: law?.sourceUrl,
+            amended: a.amended,
+          };
+        });
       yield { type: "answer", text, articles };
       return;
     }
