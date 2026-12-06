@@ -11,6 +11,7 @@ import {
   ShieldCheck,
   Sparkles,
 } from "lucide-react";
+import type { CSSProperties } from "react";
 import { brand, services, type ProviderKind } from "@mawil/shared";
 import HeroCanvas from "@/components/HeroCanvas";
 import Logo from "@/components/Logo";
@@ -160,26 +161,48 @@ function Hero() {
       <div className="relative order-first h-[340px] sm:h-[440px] lg:order-none lg:h-[560px]">
         <div className="absolute inset-0 rounded-full bg-gold/10 blur-[100px]" />
         <HeroCanvas />
-        <FloatingChip className="top-[12%] right-[4%]" icon={BookOpen} label="+١٠٠ نظام ولائحة" />
-        <FloatingChip className="bottom-[18%] right-[10%] [animation-delay:-2s]" icon={Scale} label="نظام المعاملات المدنية" />
-        <FloatingChip className="top-[30%] left-[2%] [animation-delay:-4s]" icon={FileText} label="نظام الأحوال الشخصية" />
+        {HERO_LAWS.map(([label, pos], i) => (
+          <FloatingChip
+            key={label}
+            className={pos}
+            style={{ animationDelay: `${-i * 1.3}s` }}
+            icon={[BookOpen, Scale, FileText][i % 3]}
+            label={label}
+          />
+        ))}
       </div>
     </section>
   );
 }
 
+const HERO_LAWS: [string, string][] = [
+  ["نظام العمل", "top-[1%] right-[34%]"],
+  ["نظام الشركات", "top-[9%] left-[3%]"],
+  ["نظام التحكيم", "top-[15%] right-[1%]"],
+  ["نظام المعاملات المدنية", "top-[29%] left-[0%]"],
+  ["نظام الإثبات", "top-[39%] right-[-1%]"],
+  ["نظام الأحوال الشخصية", "top-[51%] left-[5%]"],
+  ["نظام الإفلاس", "bottom-[31%] right-[5%]"],
+  ["نظام المحاماة", "bottom-[19%] left-[1%]"],
+  ["نظام التنفيذ", "bottom-[11%] right-[24%]"],
+  ["نظام ضريبة القيمة المضافة", "bottom-[1%] left-[22%]"],
+];
+
 function FloatingChip({
   className,
+  style,
   icon: Icon,
   label,
 }: {
   className: string;
+  style?: CSSProperties;
   icon: typeof Scale;
   label: string;
 }) {
   return (
     <div
-      className={`glass absolute hidden items-center gap-2 rounded-xl px-3 py-2 text-xs text-ink sm:flex animate-[aurora_9s_ease-in-out_infinite] ${className}`}
+      style={style}
+      className={`glass absolute z-10 hidden items-center bg-black/45 backdrop-blur-md gap-2 rounded-xl px-3 py-2 text-xs text-ink sm:flex animate-[aurora_9s_ease-in-out_infinite] ${className}`}
     >
       <Icon className="size-4 text-gold" />
       {label}
