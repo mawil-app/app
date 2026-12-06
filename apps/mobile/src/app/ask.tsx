@@ -101,7 +101,7 @@ export default function Ask() {
           <Text style={styles.headerName}>{brand.agentNameAr}</Text>
         </View>
         <View style={styles.scope}>
-          <Text style={styles.scopeText}>العمل · الشركات</Text>
+          <Text style={styles.scopeText}>+٦٠ نظاماً</Text>
         </View>
       </View>
 
@@ -116,7 +116,7 @@ export default function Ask() {
             <Logo size={64} />
             <Text style={styles.emptyTitle}>{brand.agentNameAr}</Text>
             <Text style={styles.emptyBody}>
-              اسأل عن نظام العمل أو نظام الشركات، ويجيبك موئل من نصوص المواد مع الاستشهاد بها.
+              اسأل عن الأنظمة السعودية: العمل، الشركات، المعاملات المدنية، الأحوال الشخصية، التحكيم وغيرها، ويجيبك موئل من نصوص المواد مع الاستشهاد بها.
             </Text>
             <View style={{ alignSelf: "stretch", gap: 8, marginTop: 22 }}>
               {askSuggestions.map((s) => (

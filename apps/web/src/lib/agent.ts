@@ -2,23 +2,30 @@ import "server-only";
 import Anthropic from "@anthropic-ai/sdk";
 import { z } from "zod";
 import type { AskEvent, AskTurn, CitedArticle } from "@mawil/shared";
-import { articleLabel, getLawIndex, LAWS, type LawArticle, type LawId } from "./laws";
+import { articleLabel, getLawIndex, LAWS, type LawArticle } from "./laws";
 
 /** «اسأل موئل»: وكيل يبحث في نصوص الأنظمة ثم يجيب مستشهداً بالمواد */
 
 const MODEL = "claude-opus-5-5";
 const MAX_STEPS = 8;
 
+const LAW_LIST = Object.values(LAWS)
+  .map((l) => `- ${l.titleAr} [${l.id}]`)
+  .join("\n");
+
 const SYSTEM_PROMPT = `أنت «موئل»، مساعد قانوني متخصص في الأنظمة السعودية. شعارك: «لِمَا يُستدَلُّ به، ولِمَن يُستعانُ به».
 
-الأنظمة المتاحة لك حالياً: نظام العمل ولائحته التنفيذية، ونظام الشركات ولائحته التنفيذية. لا تملك نصوص أنظمة أخرى بعد.
+الأنظمة واللوائح المتاحة لك حالياً (الاسم ثم المعرّف بين معقوفين):
+${LAW_LIST}
+
+لا تملك نصوص أنظمة أخرى غير هذه. إذا سُئلت عن نظام غير موجود فقل إنه لم يُضف إلى موئل بعد، وأجب مما يتصل به في الأنظمة المتاحة إن وُجد.
 
 طريقة العمل:
 - ابحث دائماً في النصوص بأداة search_laws قبل أن تجيب، ولو ظننت أنك تعرف الجواب. جرّب أكثر من صياغة للبحث إذا لم تكفِ النتائج الأولى (مرادفات، مصطلحات نظامية، الصياغة العامية بالفصحى).
 - إذا احتجت النص الكامل لمادة ظهرت مقتطعة، اقرأها بأداة read_articles.
 - ابنِ جوابك على النصوص التي قرأتها فقط. لا تذكر حكماً أو رقماً أو مدة أو نسبة غير موجودة في النصوص المسترجعة.
 - إن لم تجد في النصوص ما يجيب، فقل ذلك بوضوح، واذكر ما وجدته قريباً من السؤال إن وُجد.
-- النصوص مستخرجة آلياً من ملفات مصورة وقد يرد فيها خطأ إملائي يسير؛ افهم المقصود، وانقل النص مصحَّحاً بصمت دون تغيير معناه. لا تذكر للمستخدم أبداً أن النص مستخرج آلياً أو أنك صحّحت فيه شيئاً، ولا تعلّق على مصدر الملفات.
+- نصوص نظامي العمل والشركات مستخرجة آلياً من ملفات مصورة وقد يرد فيها خطأ إملائي يسير؛ وبقية الأنظمة من البوابة القانونية لوزارة العدل. افهم المقصود، وانقل النص مصحَّحاً بصمت دون تغيير معناه. لا تذكر للمستخدم أبداً أن النص مستخرج آلياً أو أنك صحّحت فيه شيئاً، ولا تعلّق على مصدر الملفات.
 
 طريقة الاستشهاد:
 - بعد كل حكم تذكره ضع معرّف المادة التي يستند إليها بين قوسين مزدوجين، هكذا: [[labor-law-80]]. استخدم المعرّفات كما وردت في نتائج الأدوات حرفياً، ولا تخترع معرّفاً.
@@ -32,7 +39,7 @@ const SYSTEM_PROMPT = `أنت «موئل»، مساعد قانوني متخصص 
 
 const searchInput = z.object({
   query: z.string().min(1),
-  law: z.enum(["labor", "companies", "all"]),
+  laws: z.array(z.string()),
 });
 
 const readInput = z.object({
@@ -43,19 +50,19 @@ const TOOLS: Anthropic.Beta.Messages.BetaTool[] = [
   {
     name: "search_laws",
     description:
-      "يبحث في نصوص الأنظمة السعودية المتاحة (نظام العمل، نظام الشركات، ولوائحهما التنفيذية) ويعيد أقرب المواد للاستعلام مع مقتطف من كل مادة ومعرّفها. اكتب الاستعلام بكلمات مفتاحية فصيحة كما ترد في الأنظمة.",
+      "يبحث في نصوص الأنظمة واللوائح السعودية المتاحة ويعيد أقرب المواد للاستعلام مع مقتطف من كل مادة ومعرّفها. اكتب الاستعلام بكلمات مفتاحية فصيحة كما ترد في الأنظمة. حدّد الأنظمة بمعرّفاتها لتضييق البحث (مثل النظام ولائحته معاً)، أو اترك القائمة فارغة للبحث في الكل.",
     strict: true,
     input_schema: {
       type: "object",
       properties: {
         query: { type: "string", description: "كلمات البحث، مثل: مكافأة نهاية الخدمة" },
-        law: {
-          type: "string",
-          enum: ["labor", "companies", "all"],
-          description: "النظام المراد البحث فيه، أو all للكل",
+        laws: {
+          type: "array",
+          items: { type: "string" },
+          description: "معرّفات الأنظمة المراد البحث فيها، مثل [\"civil\"] أو [\"arbitration\", \"arbitration-reg\"]؛ أو [] للكل",
         },
       },
-      required: ["query", "law"],
+      required: ["query", "laws"],
       additionalProperties: false,
     },
   },
@@ -101,8 +108,9 @@ function runTool(name: string, rawInput: unknown, seen: Map<string, LawArticle>)
   const index = getLawIndex();
   if (name === "search_laws") {
     const input = searchInput.parse(rawInput);
-    const lawId = input.law === "all" ? undefined : (input.law as LawId);
-    const results = index.search(input.query, { lawId, limit: 8 });
+    const unknown = input.laws.filter((id) => !LAWS[id]);
+    if (unknown.length) return `معرّفات غير معروفة: ${unknown.join("، ")}. استخدم المعرّفات الواردة في قائمة الأنظمة.`;
+    const results = index.search(input.query, { lawIds: input.laws, limit: 10 });
     if (results.length === 0) return "لا توجد نتائج. جرّب كلمات أخرى.";
     results.forEach((r) => seen.set(r.id, r));
     return results.map((r) => formatArticle(r, false)).join("\n\n---\n\n");
@@ -124,7 +132,8 @@ function runTool(name: string, rawInput: unknown, seen: Map<string, LawArticle>)
 function describeSearch(rawInput: unknown): string {
   const parsed = searchInput.safeParse(rawInput);
   if (!parsed.success) return "يبحث في الأنظمة…";
-  const where = parsed.data.law === "all" ? "الأنظمة" : LAWS[parsed.data.law].titleAr;
+  const ids = parsed.data.laws.filter((id) => LAWS[id]);
+  const where = ids.length === 0 ? "الأنظمة" : ids.length === 1 ? LAWS[ids[0]].titleAr : `${LAWS[ids[0]].titleAr} وغيره`;
   return `يبحث في ${where}: «${parsed.data.query}»`;
 }
 

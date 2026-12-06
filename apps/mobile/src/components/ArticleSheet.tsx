@@ -24,7 +24,9 @@ export default function ArticleSheet({ article, onClose }: { article: CitedArtic
             </View>
             <Text style={styles.body}>{article.text}</Text>
             <Text style={styles.note}>
-              صفحة {article.page} من ملف المصدر. النص مستخرج آلياً وقد يحوي أخطاء يسيرة؛ يُرجع إلى المصدر الرسمي عند الاعتماد.
+              {article.page > 0
+                ? `صفحة ${article.page} من ملف المصدر. النص مستخرج آلياً وقد يحوي أخطاء يسيرة؛ يُرجع إلى المصدر الرسمي عند الاعتماد.`
+                : "المصدر: البوابة القانونية لوزارة العدل. يُرجع إلى المصدر الرسمي عند الاعتماد."}
             </Text>
           </ScrollView>
         )}

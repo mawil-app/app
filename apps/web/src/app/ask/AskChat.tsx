@@ -103,7 +103,7 @@ export default function AskChat() {
               {brand.agentNameAr}
             </h1>
             <p className="mx-auto mt-3 max-w-md leading-7 text-ink-soft">
-              اسأل عن نظام العمل أو نظام الشركات، ويجيبك موئل من نصوص المواد مع الاستشهاد بها.
+              اسأل عن الأنظمة السعودية (العمل، الشركات، المعاملات المدنية، الأحوال الشخصية، التحكيم، المرافعات وغيرها)، ويجيبك موئل من نصوص المواد مع الاستشهاد بها.
             </p>
             <div className="mt-8 grid gap-2 sm:grid-cols-2">
               {suggestions.map((s) => (
@@ -157,7 +157,7 @@ export default function AskChat() {
             }
           }}
           rows={1}
-          placeholder="اكتب سؤالك عن نظام العمل أو نظام الشركات…"
+          placeholder="اكتب سؤالك عن أي نظام سعودي…"
           className="max-h-40 min-h-12 min-w-0 flex-1 resize-none bg-transparent px-3 py-3 leading-6 text-ink placeholder:text-ink-dim focus:outline-none"
         />
         <button
@@ -271,7 +271,9 @@ function ArticleSheet({ article, onClose }: { article: CitedArticle; onClose: ()
         </div>
         <p className="mt-5 leading-8 whitespace-pre-line text-ink">{article.text}</p>
         <p className="mt-6 text-xs text-ink-dim">
-          صفحة {article.page} من ملف المصدر. النص مستخرج آلياً وقد يحوي أخطاء يسيرة؛ يُرجع إلى المصدر الرسمي عند الاعتماد.
+          {article.page > 0
+            ? `صفحة ${article.page} من ملف المصدر. النص مستخرج آلياً وقد يحوي أخطاء يسيرة؛ يُرجع إلى المصدر الرسمي عند الاعتماد.`
+            : "المصدر: البوابة القانونية لوزارة العدل. يُرجع إلى المصدر الرسمي عند الاعتماد."}
         </p>
       </div>
     </div>

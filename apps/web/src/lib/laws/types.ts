@@ -1,51 +1,48 @@
 /** وحدة نصية قابلة للاستشهاد: مادة نظام أو مادة لائحة */
 export interface LawArticle {
-  /** معرّف ثابت، مثل: labor-law-80 أو companies-reg-5 */
+  /** معرّف ثابت، مثل: labor-law-80 أو civil-12 */
   id: string;
   lawId: LawId;
   kind: "law" | "regulation";
   /** رقم المادة (إن أمكن استخراجه) */
   number: number | null;
-  /** رقم المادة للعرض، مثل: (80) أو (11 مكرر) */
+  /** رقم المادة للعرض، مثل: (80) أو (11 مكرر) أو 1/3 */
   numberLabel: string;
-  /** اسم اللائحة لمواد اللوائح (قد تكون أكثر من لائحة للنظام الواحد) */
+  /** اسم اللائحة لمواد اللوائح */
   sourceTitle: string | null;
   title: string;
   /** الباب أو الفصل */
   section: string;
   text: string;
-  /** رقم الصفحة في ملف المصدر */
+  /** رقم الصفحة في ملف المصدر (0 إن لم يكن المصدر ملفاً مصوراً) */
   page: number;
+  /** المادة معدّلة عن نصها الأصلي */
+  amended?: boolean;
 }
 
-export type LawId = "labor" | "companies";
+/** معرّف النظام، مثل: labor أو civil أو arbitration-reg */
+export type LawId = string;
 
 export interface LawMeta {
   id: LawId;
   titleAr: string;
-  regulationTitleAr: string;
-  sourceNote: string;
+  /** نظام، لائحة، قواعد… */
+  type: string;
+  category: string;
+  /** اسم اللائحة الافتراضي (للأنظمة الممزوجة بلوائحها) */
+  regulationTitleAr?: string;
+  issuance?: string;
+  summary?: string;
+  source: "moj" | "qadha";
+  sourceUrl?: string;
+  articles: number;
 }
 
-export const LAWS: Record<LawId, LawMeta> = {
-  labor: {
-    id: "labor",
-    titleAr: "نظام العمل",
-    regulationTitleAr: "اللائحة التنفيذية لنظام العمل",
-    sourceNote: "نسخة الجمعية العلمية القضائية السعودية (قضاء) الممزوجة باللوائح",
-  },
-  companies: {
-    id: "companies",
-    titleAr: "نظام الشركات",
-    regulationTitleAr: "اللائحة التنفيذية لنظام الشركات",
-    sourceNote: "نسخة الجمعية العلمية القضائية السعودية (قضاء) الممزوجة باللوائح",
-  },
-};
-
 export function articleLabel(
-  a: Pick<LawArticle, "lawId" | "kind" | "numberLabel" | "sourceTitle">,
+  a: Pick<LawArticle, "kind" | "numberLabel" | "sourceTitle">,
+  law: Pick<LawMeta, "titleAr" | "regulationTitleAr">,
 ): string {
-  const meta = LAWS[a.lawId];
-  const source = a.kind === "law" ? meta.titleAr : (a.sourceTitle ?? meta.regulationTitleAr);
-  return `${source} — المادة ${a.numberLabel}`;
+  const source = a.kind === "law" ? law.titleAr : (a.sourceTitle ?? law.regulationTitleAr ?? law.titleAr);
+  const label = a.numberLabel.startsWith("(") || /^\d/.test(a.numberLabel) ? `المادة ${a.numberLabel}` : a.numberLabel;
+  return `${source} — ${label}`;
 }

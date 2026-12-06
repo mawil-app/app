@@ -23,7 +23,7 @@ export default function AskPage() {
             <span className="font-display text-xl font-bold text-gold-gradient">{brand.nameAr}</span>
           </a>
           <span className="rounded-full border border-gold/30 px-3 py-1 text-xs text-gold-hi">
-            نظام العمل · نظام الشركات
+            +٦٠ نظاماً ولائحة
           </span>
         </nav>
       </header>
