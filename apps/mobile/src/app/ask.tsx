@@ -101,7 +101,7 @@ export default function Ask() {
           <Text style={styles.headerName}>{brand.agentNameAr}</Text>
         </View>
         <View style={styles.scope}>
-          <Text style={styles.scopeText}>+٦٠ نظاماً</Text>
+          <Text style={styles.scopeText}>+١٠٠ نظام</Text>
         </View>
       </View>
 

@@ -87,6 +87,11 @@ def parse_book(book, ocr_dir: Path, heads_path: Path):
                 pending_section = line.strip(" :")
                 continue
             m = re.match(r"^\S{0,2}\s*الماده\s*(.*)$", n)
+            if not m and book.get("sideNotes"):
+                # عناوين جانبية في الهامش تلتصق بأول السطر في OCR
+                m = re.match(r"^.{0,30}?\s(?:\d\s)?الماده\s+(.*)$", n)
+                if m and not re.match(r"^\S+\s*:", m.group(1).split(" ", 1)[-1] if False else m.group(1)) and ":" not in m.group(1)[:30]:
+                    m = None
             match = None
             if m and len(n) < 140 and j < len(L):
                 rest = m.group(1)
@@ -102,6 +107,13 @@ def parse_book(book, ocr_dir: Path, heads_path: Path):
                         break
                 if not match and ":" in n[:60] and len(n) < 90 and not re.search(r"(من|في) (النظام|اللايحه|هذا)", n[:40]):
                     match = (j, L[j], len(ordv and rest.split()[: ordv[1]] or []))
+            if not match and m and len(n) < 90 and ":" in n[:45]:
+                rest = m.group(1)
+                ordv = parse_ordinal(rest)
+                paren = re.match(r"^[\s\(\)‎‏:]*\(?\s*(\d+)\s*\)", rest.translate(str.maketrans("٠١٢٣٤٥٦٧٨٩", "0123456789")))
+                if ordv or paren:
+                    num = ordv[0] if ordv else int(paren.group(1))
+                    match = (j - 1, {"kind": "law" if ordv else "regulation", "num": num, "bis": "مكرر" in rest[:25]}, ordv[1] if ordv else 0)
             if not match:
                 if cur:
                     cur["lines"].append(line)
@@ -116,6 +128,8 @@ def parse_book(book, ocr_dir: Path, heads_path: Path):
                 title = ""
             seg_is_law = seg.get("type", "نظام") == "نظام"
             kind = "law" if (h["kind"] == "law" and seg_is_law) else "regulation"
+            if seg.get("forceKind"):
+                kind = seg["forceKind"]
             cur = {
                 "lawId": seg["id"],
                 "kind": kind,
@@ -136,7 +150,11 @@ def main(books_path, ocr_dir, heads_dir, out_path):
     laws, out, ids = [], [], {}
     for book in books:
         arts = parse_book(book, Path(ocr_dir), Path(heads_dir) / f"{book['slug']}.json")
-        segs = [s for s in (book.get("segments") or [{"id": book["slug"], "title": book["title"], "type": book.get("type", "نظام")}]) if not s.get("skip")]
+        segs, seen = [], set()
+        for s in book.get("segments") or [{"id": book["slug"], "title": book["title"], "type": book.get("type", "نظام")}]:
+            if not s.get("skip") and s["id"] not in seen:
+                seen.add(s["id"])
+                segs.append(s)
         for s in segs:
             mine = [a for a in arts if a["lawId"] == s["id"]]
             if not mine:

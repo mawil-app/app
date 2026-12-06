@@ -1,48 +1,267 @@
 [
-  {"slug": "state-lease", "title": "نظام استئجار الدولة للعقار", "category": "المالية العامة"},
-  {"slug": "zakat-tax", "title": "أنظمة الزكاة والضرائب", "category": "الزكاة والضرائب", "segments": [
-    {"from": 8, "id": "zakat", "title": "نظام جباية الزكاة", "regTitle": "اللائحة التنفيذية لجباية الزكاة"},
-    {"from": 103, "id": "vat", "title": "نظام ضريبة القيمة المضافة"},
-    {"from": 232, "id": "rett", "title": "نظام ضريبة التصرفات العقارية"}]},
-  {"slug": "public-crimes", "title": "أنظمة جرائم الوظيفة العامة والأموال", "category": "الجزائي", "segments": [
-    {"from": 14, "skip": true},
-    {"from": 35, "id": "corruption-settlement", "title": "قواعد إجراء التسويات المالية مع من ارتكبوا جرائم فساد", "type": "قواعد"},
-    {"from": 48, "id": "major-crimes", "title": "قرار النائب العام بشأن الجرائم الكبيرة الموجبة للتوقيف", "type": "قرار"},
-    {"from": 59, "id": "discipline", "title": "نظام الانضباط الوظيفي"},
-    {"from": 75, "id": "conduct-code", "title": "مدونة قواعد السلوك الوظيفي وأخلاقيات الوظيفة العامة", "type": "مدونة"},
-    {"from": 92, "id": "bribery", "title": "نظام مكافحة الرشوة"},
-    {"from": 101, "id": "forgery", "title": "النظام الجزائي لجرائم التزوير"},
-    {"from": 114, "id": "secret-documents", "title": "نظام عقوبات نشر الوثائق والمعلومات السرية وإفشائها"},
-    {"from": 123, "id": "public-office-crimes", "title": "نظام عقوبات جرائم الوظيفة العامة"},
-    {"from": 129, "id": "gcc-public-funds", "title": "نظام (قانون) حماية المال العام لدول مجلس التعاون"},
-    {"from": 142, "skip": true},
-    {"from": 236, "id": "commercial-papers", "title": "نظام الأوراق التجارية"},
-    {"from": 320, "id": "fraud", "title": "نظام مكافحة الاحتيال المالي وخيانة الأمانة"},
-    {"from": 328, "id": "counterfeiting", "title": "النظام الجزائي الخاص بتزييف وتقليد النقود"}]},
-  {"slug": "franchise", "title": "نظام الامتياز التجاري", "category": "التجارة"},
-  {"slug": "social-insurance", "title": "نظام التأمينات الاجتماعية", "category": "العمل", "segments": [
-    {"from": 25, "id": "social-insurance", "title": "نظام التأمينات الاجتماعية"},
-    {"from": 129, "id": "si-registration", "title": "لائحة التسجيل والاشتراكات (التأمينات الاجتماعية)", "type": "لائحة"},
-    {"from": 185, "id": "si-pensions", "title": "لائحة تعويضات فرع المعاشات (التأمينات الاجتماعية)", "type": "لائحة"},
-    {"from": 228, "id": "si-occupational", "title": "لائحة تعويضات فرع الأخطار المهنية (التأمينات الاجتماعية)", "type": "لائحة"},
-    {"from": 262, "id": "si-medical", "title": "لائحة اللجان الطبية (التأمينات الاجتماعية)", "type": "لائحة"},
-    {"from": 454, "skip": true}]},
-  {"slug": "investment", "title": "نظام الاستثمار", "category": "التجارة"},
-  {"slug": "weapons", "title": "نظام الأسلحة والذخائر", "category": "الأمن"},
-  {"slug": "bog-enforcement", "title": "نظام التنفيذ أمام ديوان المظالم", "category": "القضاء"},
-  {"slug": "ecommerce", "title": "نظام التجارة الإلكترونية", "category": "التجارة"},
-  {"slug": "bog-procedure", "title": "نظام المرافعات أمام ديوان المظالم", "category": "القضاء"},
-  {"slug": "competition", "title": "نظام المنافسة", "category": "التجارة"},
-  {"slug": "minors-funds", "title": "نظام الهيئة العامة للولاية على أموال القاصرين ومن في حكمهم", "category": "الأحوال الشخصية"},
-  {"slug": "real-estate-contributions", "title": "نظام المساهمات العقارية", "category": "العقار"},
-  {"slug": "procurement", "title": "نظام المنافسات والمشتريات الحكومية", "category": "المالية العامة"},
-  {"slug": "pdpl", "title": "نظام حماية البيانات الشخصية", "category": "التقنية والبيانات"},
-  {"slug": "brokerage", "title": "نظام الوساطة العقارية", "category": "العقار"},
-  {"slug": "state-revenue", "title": "نظام إيرادات الدولة", "category": "المالية العامة"},
-  {"slug": "off-plan", "title": "نظام بيع وتأجير مشروعات عقارية على الخارطة", "category": "العقار"},
-  {"slug": "anti-concealment", "title": "نظام مكافحة التستر", "category": "التجارة"},
-  {"slug": "narcotics", "title": "نظام مكافحة المخدرات والمؤثرات العقلية", "category": "الجزائي"},
-  {"slug": "copyright", "title": "نظام حماية حقوق المؤلف", "category": "الملكية الفكرية"},
-  {"slug": "white-land", "title": "نظام رسوم الأراضي البيضاء والعقارات الشاغرة", "category": "العقار"},
-  {"slug": "nazaha", "title": "نظام هيئة الرقابة ومكافحة الفساد", "category": "الجزائي"}
+ {
+  "slug": "state-lease",
+  "title": "نظام استئجار الدولة للعقار",
+  "category": "المالية العامة"
+ },
+ {
+  "slug": "zakat-tax",
+  "title": "أنظمة الزكاة والضرائب",
+  "category": "الزكاة والضرائب",
+  "segments": [
+   {
+    "from": 8,
+    "id": "zakat",
+    "title": "نظام جباية الزكاة"
+   },
+   {
+    "from": 15,
+    "id": "zakat",
+    "title": "نظام جباية الزكاة",
+    "forceKind": "regulation",
+    "regTitle": "اللائحة التنفيذية لجباية الزكاة"
+   },
+   {
+    "from": 83,
+    "id": "zakat-rules",
+    "title": "قواعد وضوابط الزكاة (الصناديق الاستثمارية، أنشطة التمويل، المكلفون التقديريون)",
+    "type": "قواعد"
+   },
+   {
+    "from": 103,
+    "id": "vat",
+    "title": "نظام ضريبة القيمة المضافة"
+   },
+   {
+    "from": 232,
+    "id": "rett",
+    "title": "نظام ضريبة التصرفات العقارية"
+   },
+   {
+    "from": 250,
+    "id": "rett",
+    "title": "نظام ضريبة التصرفات العقارية",
+    "forceKind": "regulation",
+    "regTitle": "اللائحة التنفيذية لنظام ضريبة التصرفات العقارية"
+   },
+   {
+    "from": 264,
+    "skip": true
+   }
+  ]
+ },
+ {
+  "slug": "public-crimes",
+  "title": "أنظمة جرائم الوظيفة العامة والأموال",
+  "category": "الجزائي",
+  "segments": [
+   {
+    "from": 14,
+    "skip": true
+   },
+   {
+    "from": 35,
+    "id": "corruption-settlement",
+    "title": "قواعد إجراء التسويات المالية مع من ارتكبوا جرائم فساد",
+    "type": "قواعد"
+   },
+   {
+    "from": 48,
+    "id": "major-crimes",
+    "title": "قرار النائب العام بشأن الجرائم الكبيرة الموجبة للتوقيف",
+    "type": "قرار"
+   },
+   {
+    "from": 59,
+    "id": "discipline",
+    "title": "نظام الانضباط الوظيفي"
+   },
+   {
+    "from": 75,
+    "id": "conduct-code",
+    "title": "مدونة قواعد السلوك الوظيفي وأخلاقيات الوظيفة العامة",
+    "type": "مدونة"
+   },
+   {
+    "from": 92,
+    "id": "bribery",
+    "title": "نظام مكافحة الرشوة"
+   },
+   {
+    "from": 101,
+    "id": "forgery",
+    "title": "النظام الجزائي لجرائم التزوير"
+   },
+   {
+    "from": 114,
+    "id": "secret-documents",
+    "title": "نظام عقوبات نشر الوثائق والمعلومات السرية وإفشائها"
+   },
+   {
+    "from": 123,
+    "id": "public-office-crimes",
+    "title": "نظام عقوبات جرائم الوظيفة العامة"
+   },
+   {
+    "from": 129,
+    "id": "gcc-public-funds",
+    "title": "نظام (قانون) حماية المال العام لدول مجلس التعاون"
+   },
+   {
+    "from": 142,
+    "skip": true
+   },
+   {
+    "from": 236,
+    "id": "commercial-papers",
+    "title": "نظام الأوراق التجارية"
+   },
+   {
+    "from": 320,
+    "id": "fraud",
+    "title": "نظام مكافحة الاحتيال المالي وخيانة الأمانة"
+   },
+   {
+    "from": 328,
+    "id": "counterfeiting",
+    "title": "النظام الجزائي الخاص بتزييف وتقليد النقود"
+   }
+  ]
+ },
+ {
+  "slug": "franchise",
+  "title": "نظام الامتياز التجاري",
+  "category": "التجارة"
+ },
+ {
+  "slug": "social-insurance",
+  "title": "نظام التأمينات الاجتماعية",
+  "category": "العمل",
+  "segments": [
+   {
+    "from": 25,
+    "id": "social-insurance",
+    "title": "نظام التأمينات الاجتماعية"
+   },
+   {
+    "from": 129,
+    "id": "si-registration",
+    "title": "لائحة التسجيل والاشتراكات (التأمينات الاجتماعية)",
+    "type": "لائحة"
+   },
+   {
+    "from": 185,
+    "id": "si-pensions",
+    "title": "لائحة تعويضات فرع المعاشات (التأمينات الاجتماعية)",
+    "type": "لائحة"
+   },
+   {
+    "from": 228,
+    "id": "si-occupational",
+    "title": "لائحة تعويضات فرع الأخطار المهنية (التأمينات الاجتماعية)",
+    "type": "لائحة"
+   },
+   {
+    "from": 262,
+    "id": "si-medical",
+    "title": "لائحة اللجان الطبية (التأمينات الاجتماعية)",
+    "type": "لائحة"
+   },
+   {
+    "from": 454,
+    "skip": true
+   }
+  ]
+ },
+ {
+  "slug": "investment",
+  "title": "نظام الاستثمار",
+  "category": "التجارة"
+ },
+ {
+  "slug": "weapons",
+  "title": "نظام الأسلحة والذخائر",
+  "category": "الأمن"
+ },
+ {
+  "slug": "bog-enforcement",
+  "title": "نظام التنفيذ أمام ديوان المظالم",
+  "category": "القضاء"
+ },
+ {
+  "slug": "ecommerce",
+  "title": "نظام التجارة الإلكترونية",
+  "category": "التجارة"
+ },
+ {
+  "slug": "bog-procedure",
+  "title": "نظام المرافعات أمام ديوان المظالم",
+  "category": "القضاء"
+ },
+ {
+  "slug": "competition",
+  "title": "نظام المنافسة",
+  "category": "التجارة"
+ },
+ {
+  "slug": "minors-funds",
+  "title": "نظام الهيئة العامة للولاية على أموال القاصرين ومن في حكمهم",
+  "category": "الأحوال الشخصية"
+ },
+ {
+  "slug": "real-estate-contributions",
+  "title": "نظام المساهمات العقارية",
+  "category": "العقار"
+ },
+ {
+  "slug": "procurement",
+  "title": "نظام المنافسات والمشتريات الحكومية",
+  "category": "المالية العامة"
+ },
+ {
+  "slug": "pdpl",
+  "title": "نظام حماية البيانات الشخصية",
+  "category": "التقنية والبيانات"
+ },
+ {
+  "slug": "brokerage",
+  "title": "نظام الوساطة العقارية",
+  "category": "العقار"
+ },
+ {
+  "slug": "state-revenue",
+  "title": "نظام إيرادات الدولة",
+  "category": "المالية العامة"
+ },
+ {
+  "slug": "off-plan",
+  "title": "نظام بيع وتأجير مشروعات عقارية على الخارطة",
+  "category": "العقار"
+ },
+ {
+  "slug": "anti-concealment",
+  "title": "نظام مكافحة التستر",
+  "category": "التجارة"
+ },
+ {
+  "slug": "narcotics",
+  "title": "نظام مكافحة المخدرات والمؤثرات العقلية",
+  "category": "الجزائي"
+ },
+ {
+  "slug": "copyright",
+  "title": "نظام حماية حقوق المؤلف",
+  "category": "الملكية الفكرية"
+ },
+ {
+  "slug": "white-land",
+  "title": "نظام رسوم الأراضي البيضاء والعقارات الشاغرة",
+  "category": "العقار",
+  "sideNotes": true
+ },
+ {
+  "slug": "nazaha",
+  "title": "نظام هيئة الرقابة ومكافحة الفساد",
+  "category": "الجزائي"
+ }
 ]
