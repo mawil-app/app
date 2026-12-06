@@ -25,7 +25,7 @@ export default function SiteHeader() {
       <nav className="mx-auto flex h-16 max-w-6xl items-center gap-6 px-5">
         <Link href="/" className="flex shrink-0 items-center gap-2">
           <Logo className="h-8 w-10" />
-          <span className="font-brand text-xl font-semibold text-ink">{brand.nameAr}</span>
+          <span className="font-brand text-xl font-semibold text-ink">{brand.nameArVocalized}</span>
         </Link>
 
         <div className="hidden items-center gap-1 md:flex">
@@ -48,6 +48,9 @@ export default function SiteHeader() {
 
         <div className="ms-auto hidden items-center gap-2 md:flex">
           <LanguageMenu />
+          <Link href="/workspace" className="rounded-lg px-3 py-2 text-sm text-ink-soft transition hover:text-ink">
+            مساحتي
+          </Link>
           <Link
             href="/join"
             className="rounded-lg px-3 py-2 text-sm font-medium text-brand transition hover:bg-lav/15"
@@ -83,6 +86,9 @@ export default function SiteHeader() {
               {l.label}
             </Link>
           ))}
+          <Link href="/workspace" className="block border-b border-ink/5 py-3 text-ink">
+            مساحتي
+          </Link>
           <Link href="/join" className="block py-3 font-medium text-brand">
             انضم كمختص
           </Link>

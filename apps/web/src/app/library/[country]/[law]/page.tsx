@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { brand } from "@mawil/shared";
+import { brand, sourceById } from "@mawil/shared";
+import SaveArticleButton from "@/components/SaveArticleButton";
 import SiteFooter from "@/components/SiteFooter";
 import SiteHeader from "@/components/SiteHeader";
 import { LAWS, articleLabel, lawArticles, lawGroup } from "@/lib/laws";
@@ -20,12 +21,13 @@ export default async function LawPage({ params }: PageProps<"/library/[country]/
   const law = LAWS[id];
   if (country !== "sa" || !law) notFound();
   const articles = lawArticles(id);
+  const source = sourceById(law.source)!;
 
   let lastSection = "";
   return (
     <>
       <SiteHeader />
-      <main className="mx-auto w-full max-w-3xl flex-1 px-5 py-10">
+      <main className="mx-auto w-full max-w-6xl flex-1 px-5 py-10">
         <Link href={`/library/${country}`} className="text-sm text-brand hover:underline">
           → مكتبة السعودية
         </Link>
@@ -53,14 +55,10 @@ export default async function LawPage({ params }: PageProps<"/library/[country]/
               </a>
             )}
           </div>
-          <p className="mt-4 text-xs text-ink-dim">
-            {law.source === "moj"
-              ? "المصدر: البوابة القانونية لوزارة العدل."
-              : "المصدر: إصدارات الجمعية العلمية القضائية السعودية (قضاء)، والنص مستخرج آلياً وقد يحوي أخطاء يسيرة."}
-          </p>
         </div>
 
-        <div className="mt-8 space-y-4">
+        <div className="mt-8 gap-8 lg:grid lg:grid-cols-[minmax(0,1fr)_280px]">
+        <div className="space-y-4">
           {articles.map((a) => {
             const showSection = a.section && a.section !== lastSection;
             lastSection = a.section || lastSection;
@@ -83,10 +81,62 @@ export default async function LawPage({ params }: PageProps<"/library/[country]/
                     )}
                   </div>
                   <p className="mt-3 leading-8 whitespace-pre-line text-ink">{a.text}</p>
+                  <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-ink/[0.06] pt-3">
+                    <span className="text-[11px] text-ink-dim">
+                      المصدر: {source.shortAr}
+                      {a.page > 0 && ` · صفحة ${a.page}`}
+                    </span>
+                    <SaveArticleButton
+                      article={{
+                        id: a.id,
+                        label: articleLabel(a),
+                        title: a.title,
+                        text: a.text,
+                        page: a.page,
+                        lawId: law.id,
+                        sourceAr: source.shortAr,
+                        sourceUrl: law.sourceUrl,
+                        amended: a.amended,
+                      }}
+                    />
+                  </div>
                 </article>
               </div>
             );
           })}
+        </div>
+
+        {/* لوحة المصدر بجانب النصوص */}
+        <aside className="order-first mb-6 lg:order-none lg:mb-0">
+          <div className="rounded-2xl border border-ink/8 bg-bg-2 p-5 lg:sticky lg:top-20">
+            <div className="text-xs font-semibold text-ink-dim">مصدر النص</div>
+            <div className="mt-1.5 font-display font-semibold text-ink">{source.nameAr}</div>
+            <p className="mt-2 text-sm leading-7 text-ink-soft">{source.descriptionAr}</p>
+            {law.issuance && (
+            <dl className="mt-4 space-y-2 border-t border-ink/[0.06] pt-4 text-sm">
+              {(
+                <div>
+                  <dt className="text-xs text-ink-dim">أداة الإصدار</dt>
+                  <dd className="text-ink">{law.issuance}</dd>
+                </div>
+              )}
+            </dl>
+            )}
+            <div className="mt-4 flex flex-col gap-2 text-sm">
+              <a
+                href={law.sourceUrl ?? source.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="rounded-lg border border-ink/10 px-3 py-2 text-center text-ink-soft transition hover:border-brand/40 hover:text-brand"
+              >
+                افتح المصدر الرسمي
+              </a>
+              <Link href="/sources" className="px-3 py-1 text-center text-xs text-ink-dim hover:text-ink">
+                كيف نجمع النصوص ونراجعها؟
+              </Link>
+            </div>
+          </div>
+        </aside>
         </div>
       </main>
       <SiteFooter />

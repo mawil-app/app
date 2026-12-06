@@ -17,7 +17,7 @@ const body = z.object({
   attachment: z
     .object({
       name: z.string().max(200),
-      mediaType: z.enum(["application/pdf", "text/plain"]),
+      mediaType: z.enum(["application/pdf", "text/plain", "image/jpeg", "image/png", "image/webp"]),
       // base64 لملف حتى 3 ميغابايت تقريباً
       data: z.string().min(1).max(4_200_000),
     })

@@ -5,7 +5,8 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { onboardingSlides } from "@mawil/shared";
 import { IconLaws, IconSearch, IconTribunal } from "./icons/MawilIcons";
 
-const KEY = "mawil:onboarded";
+// رُفع الإصدار ليرى الجميع الجولة الجديدة مرة واحدة
+const KEY = "mawil:onboarded:v2";
 const icons = [IconSearch, IconLaws, IconTribunal];
 
 /** يعيد عرض الجولة (من صفحة «عن موئل») */

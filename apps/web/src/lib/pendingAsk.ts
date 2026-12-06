@@ -30,5 +30,15 @@ export async function readAttachment(file: File): Promise<AskAttachment> {
     });
     return { name: file.name, mediaType: "application/pdf", data };
   }
+  const image = file.type.match(/^image\/(jpeg|png|webp)$/);
+  if (image) {
+    const data = await new Promise<string>((resolve, reject) => {
+      const r = new FileReader();
+      r.onload = () => resolve(String(r.result).split(",")[1] ?? "");
+      r.onerror = () => reject(r.error);
+      r.readAsDataURL(file);
+    });
+    return { name: file.name, mediaType: file.type as AskAttachment["mediaType"], data };
+  }
   return { name: file.name, mediaType: "text/plain", data: await file.text() };
 }

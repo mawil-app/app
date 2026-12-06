@@ -11,6 +11,12 @@ export interface ServiceInfo {
 /** «لِمَن يُستعانُ به» — بالترتيب الذي يظهر في الواجهة */
 export const services: readonly ServiceInfo[] = [
   {
+    kind: "lawyer",
+    titleAr: "المحاماة والاستشارات",
+    descriptionAr: "محامون ومستشارون موثّقون للاستشارة والترافع وصياغة العقود.",
+    featured: true,
+  },
+  {
     kind: "translator",
     titleAr: "الترجمة القانونية",
     descriptionAr: "ترجمة معتمدة للعقود والأحكام والوكالات من مكاتب مرخصة.",
@@ -19,19 +25,13 @@ export const services: readonly ServiceInfo[] = [
   {
     kind: "arbitrator",
     titleAr: "التحكيم",
-    descriptionAr: "محكّمون حسب التخصص، ومنشئ شرط التحكيم لعقودك.",
+    descriptionAr: "محكّمون ومراكز تحكيم حسب نوع النزاع، وصياغة شرط التحكيم لعقودك.",
     featured: true,
   },
   {
     kind: "formation",
     titleAr: "تأسيس الشركات",
     descriptionAr: "اعرف نوع الكيان والجهات والتكلفة، وأسّس عبر مكاتب معتمدة.",
-    featured: true,
-  },
-  {
-    kind: "lawyer",
-    titleAr: "المحامون",
-    descriptionAr: "استشارات مع محامين موثّقين بالمحادثة أو المكالمة.",
     featured: false,
   },
 ];
@@ -44,7 +44,7 @@ export interface ServiceField {
 }
 
 /** خيارات كل خدمة بعد اختيار الدولة */
-export const serviceFields: Record<ProviderKind, { cityLabelAr: string; remote: boolean; fields: readonly ServiceField[] }> = {
+export const serviceFields: Record<ProviderKind, { cityLabelAr: string; /** هل تُقدَّم عن بُعد */ remote: boolean; fields: readonly ServiceField[] }> = {
   translator: {
     cityLabelAr: "المدينة",
     remote: true,
@@ -70,7 +70,7 @@ export const serviceFields: Record<ProviderKind, { cityLabelAr: string; remote: 
   },
   formation: {
     cityLabelAr: "مقر الكيان",
-    remote: false,
+    remote: true,
     fields: [
       {
         id: "entity",

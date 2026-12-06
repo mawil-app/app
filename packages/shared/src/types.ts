@@ -1,5 +1,7 @@
 /** رموز دول مجلس التعاون (ISO 3166-1 alpha-2) */
-export type CountryCode = "SA" | "AE" | "QA" | "BH" | "OM" | "KW";
+export type GccCountryCode = "SA" | "AE" | "QA" | "BH" | "OM" | "KW";
+/** أي دولة (ISO 3166-1 alpha-2): نبدأ بالخليج ونتوسع لاحقاً دون تغيير البنية */
+export type CountryCode = GccCountryCode | (string & {});
 
 export type ArticleStatus = "in_force" | "amended" | "repealed";
 
