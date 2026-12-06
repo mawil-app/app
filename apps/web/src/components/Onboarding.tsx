@@ -1,12 +1,15 @@
 "use client";
 
-import { BookOpenText, ChevronLeft, Search, UsersRound, X } from "lucide-react";
+import { ChevronLeft, X } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { onboardingSlides } from "@mawil/shared";
-import Logo from "./Logo";
+import { IconLaws, IconSearch, IconTribunal } from "./icons/MawilIcons";
 
 const KEY = "mawil:onboarded";
-const icons = [Search, BookOpenText, UsersRound];
+const icons = [IconSearch, IconLaws, IconTribunal];
+
+/** يعيد عرض الجولة (من صفحة «عن موئل») */
+export const TOUR_EVENT = "mawil:tour";
 
 /** المقدمة التعريفية: تظهر مرة واحدة عند أول زيارة */
 export default function Onboarding() {
@@ -19,6 +22,12 @@ export default function Onboarding() {
     try {
       if (!localStorage.getItem(KEY)) setOpen(true);
     } catch {}
+    const replay = () => {
+      setI(0);
+      setOpen(true);
+    };
+    window.addEventListener(TOUR_EVENT, replay);
+    return () => window.removeEventListener(TOUR_EVENT, replay);
   }, []);
 
   const close = useCallback(() => {
@@ -53,7 +62,7 @@ export default function Onboarding() {
         role="dialog"
         aria-modal="true"
         aria-label="مقدمة موئل"
-        className="relative w-full max-w-md overflow-hidden rounded-[2rem] bg-bg-2 shadow-[0_40px_80px_-30px_rgba(30,38,72,0.5)]"
+        className="sheet relative w-full max-w-md overflow-hidden rounded-[2rem] bg-bg-2 shadow-[0_40px_80px_-30px_rgba(30,38,72,0.5)]"
         onPointerDown={(e) => (startX.current = e.clientX)}
         onPointerUp={(e) => {
           if (startX.current === null) return;
@@ -71,20 +80,18 @@ export default function Onboarding() {
           <X className="size-4" />
         </button>
 
-        <div className="flex h-72 items-center justify-center bg-gradient-to-b from-ivory to-bg-2">
+        <div className="flex h-64 items-center justify-center bg-gradient-to-b from-ivory to-bg-2">
           <div key={i} className="fade-up relative flex items-center justify-center">
-            <div className="absolute size-56 rounded-full bg-lav/20" />
-            <div className="absolute size-40 rounded-full bg-lav/30" />
-            <div className="relative flex size-24 items-center justify-center rounded-3xl bg-gradient-to-br from-brand-hi to-brand-lo shadow-[0_20px_40px_-15px_rgba(52,71,127,0.6)]">
-              <Icon className="size-11 text-ivory" strokeWidth={1.75} />
+            <div className="absolute size-44 rounded-[2.5rem] bg-lav/20" />
+            <div className="relative flex size-28 items-center justify-center rounded-[2rem] bg-bg-2 shadow-[0_20px_40px_-18px_rgba(30,38,72,0.45)] ring-1 ring-ink/5">
+              <Icon className="size-16 text-brand" />
             </div>
-            <Logo className="absolute -top-2 -left-14 h-10 w-12 opacity-90" />
           </div>
         </div>
 
         <div key={`t${i}`} className="fade-up px-8 pt-6 text-center">
-          <h2 className="font-display text-3xl font-bold text-ink">{slide.titleAr}</h2>
-          <p className="mx-auto mt-3 max-w-xs text-lg leading-8 text-ink-soft">{slide.bodyAr}</p>
+          <h2 className="font-display text-2xl font-bold text-ink">{slide.titleAr}</h2>
+          <p className="mx-auto mt-3 max-w-xs leading-8 text-ink-soft">{slide.bodyAr}</p>
         </div>
 
         <div className="flex items-center justify-between px-8 pt-8 pb-8">

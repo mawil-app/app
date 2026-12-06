@@ -1,7 +1,7 @@
 import "server-only";
 import Anthropic from "@anthropic-ai/sdk";
 import { z } from "zod";
-import type { AskEvent, AskTurn, CitedArticle } from "@mawil/shared";
+import { legalScopes, type AskAttachment, type AskEvent, type AskOptions, type AskTurn, type CitedArticle } from "@mawil/shared";
 import { articleLabel, getLawIndex, LAWS, type LawArticle } from "./laws";
 
 /** «اسأل موئل»: وكيل يبحث في نصوص الأنظمة ثم يجيب مستشهداً بالمواد */
@@ -138,16 +138,48 @@ function describeSearch(rawInput: unknown): string {
 }
 
 /** يشغّل الوكيل ويبث الأحداث (حالة البحث ثم الجواب) */
-export async function* askMawil(history: ChatTurn[]): AsyncGenerator<AgentEvent> {
+const MODE_GUIDE: Record<AskOptions["mode"], string> = {
+  search: "نمط الطلب: بحث قانوني. أجب عن السؤال من النصوص مع الاستشهاد.",
+  analyze:
+    "نمط الطلب: تحليل مستند. اقرأ المستند المرفق بعناية، ثم حلّله في ضوء الأنظمة المتاحة: لخّص مضمونه، وبيّن البنود المهمة وما يوافق الأنظمة أو يخالفها مستشهداً بالمواد. ميّز بين ما في المستند وما في الأنظمة. إن لم يُرفق مستند فاطلب من المستخدم إرفاقه.",
+  compare:
+    "نمط الطلب: مقارنة تشريعية. ابحث في كل طرف من أطراف المقارنة على حدة، ثم اعرض المقارنة في جدول (وجه المقارنة، الطرف الأول، الطرف الثاني) مع الاستشهاد بالمواد في كل خلية، ثم خلاصة قصيرة بأهم الفروق.",
+};
+
+function requestContext(opts: AskOptions): string {
+  const scope = legalScopes.find((s) => s.id === opts.scope);
+  const lines = [MODE_GUIDE[opts.mode]];
+  if (scope && scope.id !== "all") lines.push(`النطاق القانوني الذي اختاره المستخدم: ${scope.titleAr}. ركّز بحثك فيه، ولا تتجاهل غيره إن احتاجه الجواب.`);
+  if (opts.country !== "sa")
+    lines.push("اختار المستخدم دولة خليجية غير السعودية، ونصوص أنظمتها لم تُضف بعد: نبّهه في سطر واحد أن الجواب من الأنظمة السعودية.");
+  return lines.join("\n");
+}
+
+function attachmentBlock(a: AskAttachment): Anthropic.Beta.Messages.BetaRequestDocumentBlock {
+  return a.mediaType === "application/pdf"
+    ? { type: "document", title: a.name, source: { type: "base64", media_type: "application/pdf", data: a.data } }
+    : { type: "document", title: a.name, source: { type: "text", media_type: "text/plain", data: a.data } };
+}
+
+export async function* askMawil(
+  history: ChatTurn[],
+  opts: AskOptions = { mode: "search", scope: "all", country: "sa" },
+  attachment?: AskAttachment,
+): AsyncGenerator<AgentEvent> {
   const client = new Anthropic();
   const seen = new Map<string, LawArticle>();
 
-  const messages: Anthropic.Beta.Messages.BetaMessageParam[] = history.map((t) => ({
-    role: t.role,
-    content: t.content,
-  }));
+  const messages: Anthropic.Beta.Messages.BetaMessageParam[] = history.map((t, i) =>
+    attachment && i === 0 && t.role === "user"
+      ? { role: t.role, content: [attachmentBlock(attachment), { type: "text", text: t.content }] }
+      : { role: t.role, content: t.content },
+  );
+  const system: Anthropic.Beta.Messages.BetaTextBlockParam[] = [
+    { type: "text", text: SYSTEM_PROMPT },
+    { type: "text", text: requestContext(opts) },
+  ];
 
-  yield { type: "status", text: "يقرأ السؤال…" };
+  yield { type: "status", text: attachment ? "يقرأ المستند…" : "يقرأ السؤال…" };
 
   for (let step = 0; step < MAX_STEPS; step++) {
     const response = await client.beta.messages.create({
@@ -157,7 +189,7 @@ export async function* askMawil(history: ChatTurn[]): AsyncGenerator<AgentEvent>
       fallbacks: "default",
       output_config: { effort: "high" },
       cache_control: { type: "ephemeral" },
-      system: SYSTEM_PROMPT,
+      system,
       tools: TOOLS,
       messages,
     });

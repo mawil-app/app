@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Alexandria, IBM_Plex_Sans_Arabic } from "next/font/google";
 import { brand } from "@mawil/shared";
+import Onboarding from "@/components/Onboarding";
 import "./globals.css";
 
 const plexArabic = IBM_Plex_Sans_Arabic({
@@ -17,14 +18,14 @@ const alexandria = Alexandria({
 
 export const metadata: Metadata = {
   title: `${brand.nameAr} — ${brand.storeLineAr}`,
-  description: `${brand.nameAr}: ${brand.taglineAr}. الأنظمة السعودية، اسأل موئل، الترجمة القانونية، التحكيم، تأسيس الشركات.`,
+  description: `${brand.nameAr}: ${brand.taglineAr}. مكتبة الأنظمة الخليجية، والبحث القانوني الذكي، والخدمات القانونية.`,
   applicationName: brand.nameAr,
   appleWebApp: { capable: true, title: brand.nameAr, statusBarStyle: "default" },
   icons: { apple: "/icons/apple-touch-icon.png" },
 };
 
 export const viewport: Viewport = {
-  themeColor: "#fcfbf8",
+  themeColor: "#f8f7f3",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
@@ -34,7 +35,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       dir="rtl"
       className={`${plexArabic.variable} ${alexandria.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col">{children}</body>
+      <body className="min-h-full flex flex-col">
+        {children}
+        <Onboarding />
+      </body>
     </html>
   );
 }

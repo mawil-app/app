@@ -1,22 +1,38 @@
 "use client";
 
-import { ArrowUp, BookOpen, FileText, Loader2, Sparkles, X } from "lucide-react";
+import { FileText, Loader2, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
-import { askSuggestions as suggestions, brand, type AskEvent as AgentEvent, type CitedArticle } from "@mawil/shared";
+import {
+  brand,
+  countries,
+  legalScopes,
+  searchModes,
+  type AskEvent as AgentEvent,
+  type AskAttachment,
+  type CitedArticle,
+} from "@mawil/shared";
+import Flag from "@/components/Flag";
+import SearchComposer, { modeIcons, type ComposerState } from "@/components/SearchComposer";
+import { IconAttach, IconLaws } from "@/components/icons/MawilIcons";
+import { takePendingAsk } from "@/lib/pendingAsk";
 
 interface Turn {
   role: "user" | "assistant";
   content: string;
   articles?: CitedArticle[];
   error?: boolean;
+  mode?: ComposerState["mode"];
+  attachmentName?: string;
 }
 
-
+/** مساحة النتائج: السؤال والجواب في المنتصف، والمصادر بجانبه */
 export default function AskChat() {
   const [turns, setTurns] = useState<Turn[]>([]);
-  const [input, setInput] = useState("");
+  const [composer, setComposer] = useState<ComposerState>({ q: "", mode: "search", scope: "all", country: "sa" });
+  // المرفق يبقى مع المحادثة ليُرسل مع كل سؤال لاحق
+  const [doc, setDoc] = useState<AskAttachment | undefined>();
   const [status, setStatus] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [open, setOpen] = useState<CitedArticle | null>(null);
@@ -27,25 +43,36 @@ export default function AskChat() {
     bottomRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
   }, [turns, status]);
 
-  // سؤال قادم من الصفحة الرئيسية: /ask?q=...
+  // طلب قادم من الرئيسية (في الذاكرة) أو من رابط /ask?q=...
   useEffect(() => {
+    if (started.current) return;
+    started.current = true;
+    const pending = takePendingAsk();
+    if (pending) {
+      void ask({ ...pending.options, q: pending.q, attachment: pending.attachment });
+      return;
+    }
     const q = new URLSearchParams(window.location.search).get("q");
-    if (q && !started.current) {
-      started.current = true;
+    if (q) {
       window.history.replaceState(null, "", "/ask");
-      void ask(q);
+      void ask({ ...composer, q });
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  async function ask(question: string) {
-    const q = question.trim();
+  async function ask(s: ComposerState) {
+    const attachment = s.attachment ?? doc;
+    const q =
+      s.q.trim() ||
+      (attachment ? (s.mode === "compare" ? "قارن هذا المستند بالأنظمة ذات الصلة" : "حلّل هذا المستند") : "");
     if (!q || busy) return;
-    const history: Turn[] = [...turns.filter((t) => !t.error), { role: "user", content: q }];
-    setTurns((t) => [...t, { role: "user", content: q }]);
-    setInput("");
+    if (s.attachment) setDoc(s.attachment);
+    const userTurn: Turn = { role: "user", content: q, mode: s.mode, attachmentName: s.attachment?.name };
+    const history = [...turns.filter((t) => !t.error), userTurn];
+    setTurns((t) => [...t, userTurn]);
+    setComposer({ ...s, q: "", attachment: undefined });
     setBusy(true);
-    setStatus("يقرأ السؤال…");
+    setStatus(attachment ? "يقرأ المستند…" : "يقرأ السؤال…");
 
     try {
       const res = await fetch("/api/ask", {
@@ -53,6 +80,9 @@ export default function AskChat() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           messages: history.slice(-12).map(({ role, content }) => ({ role, content })),
+          options: { mode: s.mode, scope: s.scope, country: s.country },
+          // المرفق يُربط بأول سؤال في المحادثة المرسلة
+          attachment: history.length <= 12 ? attachment : undefined,
         }),
       });
       if (!res.ok || !res.body) {
@@ -90,88 +120,136 @@ export default function AskChat() {
   }
 
   const empty = turns.length === 0 && !busy;
+  const sources = dedupe(turns.flatMap((t) => t.articles ?? []).reverse());
+  const scope = legalScopes.find((x) => x.id === composer.scope);
+  const country = countries.find((c) => c.slug === composer.country);
 
   return (
-    <div className="mx-auto flex w-full max-w-3xl flex-1 flex-col px-4 pb-6">
-      <div className="flex-1 space-y-6 py-8">
-        {empty && (
-          <div className="pt-6 text-center sm:pt-12">
-            <div className="mx-auto flex size-16 items-center justify-center rounded-2xl bg-gradient-to-br from-brand-hi to-brand-lo shadow-[0_20px_50px_-15px_rgba(52,71,127,0.45)]">
-              <Sparkles className="size-8 text-bg" />
-            </div>
-            <h1 className="mt-6 font-display text-4xl font-bold text-brand-gradient sm:text-5xl">
-              {brand.agentNameAr}
-            </h1>
-            <p className="mx-auto mt-3 max-w-md leading-7 text-ink-soft">
-              اسأل عن الأنظمة السعودية (العمل، الشركات، المعاملات المدنية، الأحوال الشخصية، التحكيم، المرافعات وغيرها)، ويجيبك موئل من نصوص المواد مع الاستشهاد بها.
-            </p>
-            <div className="mt-8 grid gap-2 sm:grid-cols-2">
-              {suggestions.map((s) => (
-                <button
-                  key={s}
-                  onClick={() => ask(s)}
-                  className="glass rounded-xl px-4 py-3 text-start text-sm leading-6 text-ink-soft transition hover:border-lav/40 hover:text-ink"
-                >
-                  {s}
-                </button>
-              ))}
-            </div>
-          </div>
-        )}
+    <div className="mx-auto grid w-full max-w-6xl flex-1 gap-6 px-4 pb-4 lg:grid-cols-[minmax(0,1fr)_300px]">
+      <div className="flex min-w-0 flex-col">
+        {/* شريط السياق: النطاق والدولة والمستند */}
+        <div className="flex flex-wrap items-center gap-2 pt-5 text-xs text-ink-dim">
+          <span className="rounded-md bg-ivory px-2 py-1">{scope?.titleAr}</span>
+          {country && (
+            <span className="flex items-center gap-1.5 rounded-md bg-ivory px-2 py-1">
+              <Flag slug={country.slug} className="h-3 w-4" />
+              {country.nameAr}
+            </span>
+          )}
+          {doc && (
+            <span className="flex items-center gap-1.5 rounded-md bg-lav/20 px-2 py-1 text-ink-soft">
+              <IconAttach className="size-3.5" />
+              {doc.name}
+              <button aria-label="إزالة المستند" onClick={() => setDoc(undefined)} className="hover:text-ink">
+                <X className="size-3" />
+              </button>
+            </span>
+          )}
+        </div>
 
-        {turns.map((t, i) =>
-          t.role === "user" ? (
-            <div key={i} className="flex justify-start">
-              <div className="max-w-[85%] rounded-2xl rounded-tr-sm border border-ink/10 bg-lav/25 px-4 py-3 leading-7">
-                {t.content}
+        <div className="flex-1 space-y-6 py-6">
+          {empty && (
+            <div className="fade-up pt-6 text-center sm:pt-12">
+              <h1 className="font-display text-3xl font-semibold text-ink">{brand.agentNameAr}</h1>
+              <p className="mx-auto mt-2 max-w-md leading-7 text-ink-soft">
+                {searchModes.find((m) => m.id === composer.mode)?.hintAr}
+              </p>
+              <div className="mx-auto mt-6 grid max-w-2xl gap-2 sm:grid-cols-2">
+                {searchModes
+                  .find((m) => m.id === composer.mode)!
+                  .suggestions.map((s) => (
+                    <button
+                      key={s}
+                      onClick={() => ask({ ...composer, q: s })}
+                      className="rounded-xl border border-ink/10 bg-bg-2 px-4 py-3 text-start text-sm leading-6 text-ink-soft transition hover:border-brand/30 hover:text-ink"
+                    >
+                      {s}
+                    </button>
+                  ))}
               </div>
             </div>
-          ) : (
-            <Answer key={i} turn={t} onOpen={setOpen} />
-          ),
-        )}
+          )}
 
-        {busy && status && (
-          <div className="flex items-center gap-3 text-sm text-brand">
-            <Loader2 className="size-4 animate-spin" />
-            <span className="shimmer rounded-md px-1">{status}</span>
-          </div>
-        )}
-        <div ref={bottomRef} />
+          {turns.map((t, i) =>
+            t.role === "user" ? (
+              <UserTurn key={i} turn={t} />
+            ) : (
+              <Answer key={i} turn={t} onOpen={setOpen} />
+            ),
+          )}
+
+          {busy && status && (
+            <div className="fade-up flex items-center gap-3 rounded-xl bg-bg-2 px-4 py-3 text-sm text-brand ring-1 ring-ink/5">
+              <Loader2 className="size-4 animate-spin" />
+              <span className="shimmer rounded-md px-1">{status}</span>
+            </div>
+          )}
+          <div ref={bottomRef} />
+        </div>
+
+        <div className="sticky bottom-3 z-20">
+          <SearchComposer
+            variant="dock"
+            state={composer}
+            onChange={setComposer}
+            onSubmit={() => void ask(composer)}
+            busy={busy}
+          />
+          <p className="mt-2 text-center text-xs text-ink-dim">{brand.disclaimerAr}</p>
+        </div>
       </div>
 
-      <form
-        onSubmit={(e) => {
-          e.preventDefault();
-          void ask(input);
-        }}
-        className="brand-border glass sticky bottom-4 flex items-end gap-2 rounded-2xl p-2"
-      >
-        <textarea
-          value={input}
-          onChange={(e) => setInput(e.target.value)}
-          onKeyDown={(e) => {
-            if (e.key === "Enter" && !e.shiftKey) {
-              e.preventDefault();
-              void ask(input);
-            }
-          }}
-          rows={1}
-          placeholder="اكتب سؤالك عن أي نظام سعودي…"
-          className="max-h-40 min-h-12 min-w-0 flex-1 resize-none bg-transparent px-3 py-3 leading-6 text-ink placeholder:text-ink-dim focus:outline-none"
-        />
-        <button
-          type="submit"
-          disabled={busy || !input.trim()}
-          aria-label="أرسل"
-          className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-brand-hi via-brand to-brand-lo text-bg transition disabled:opacity-40"
-        >
-          {busy ? <Loader2 className="size-5 animate-spin" /> : <ArrowUp className="size-5" />}
-        </button>
-      </form>
-      <p className="mt-3 text-center text-xs text-ink-dim">{brand.disclaimerAr}</p>
+      {/* المصادر */}
+      <aside className="hidden lg:block">
+        <div className="sticky top-20 pt-5">
+          <div className="flex items-center gap-2 text-sm font-semibold text-ink">
+            <IconLaws className="size-5 text-brand" />
+            المصادر
+          </div>
+          {sources.length === 0 ? (
+            <p className="mt-3 text-sm leading-7 text-ink-dim">تظهر هنا المواد النظامية التي يستند إليها الجواب، وتفتح أي مادة بضغطة.</p>
+          ) : (
+            <ul className="mt-3 max-h-[calc(100dvh-8rem)] space-y-2 overflow-y-auto pb-6">
+              {sources.map((a) => (
+                <li key={a.id} className="fade-up">
+                  <button
+                    onClick={() => setOpen(a)}
+                    className="w-full rounded-xl border border-ink/8 bg-bg-2 p-3 text-start transition hover:border-brand/30"
+                  >
+                    <div className="text-sm font-semibold leading-6 text-brand">{a.label}</div>
+                    <div className="mt-1 line-clamp-2 text-xs leading-5 text-ink-soft">{a.title || a.text}</div>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      </aside>
 
       {open && <ArticleSheet article={open} onClose={() => setOpen(null)} />}
+    </div>
+  );
+}
+
+function dedupe(list: CitedArticle[]): CitedArticle[] {
+  const seen = new Set<string>();
+  return list.filter((a) => !seen.has(a.id) && seen.add(a.id));
+}
+
+function UserTurn({ turn }: { turn: Turn }) {
+  const Icon = turn.mode ? modeIcons[turn.mode] : null;
+  return (
+    <div className="fade-up flex justify-start">
+      <div className="max-w-[85%] rounded-2xl rounded-tr-md bg-brand px-4 py-3 leading-7 text-ivory">
+        {(Icon || turn.attachmentName) && (
+          <div className="mb-1 flex items-center gap-2 text-xs text-lav">
+            {Icon && <Icon className="size-4" />}
+            {searchModes.find((m) => m.id === turn.mode)?.titleAr}
+            {turn.attachmentName && <span>· {turn.attachmentName}</span>}
+          </div>
+        )}
+        {turn.content}
+      </div>
     </div>
   );
 }
@@ -179,7 +257,7 @@ export default function AskChat() {
 function Answer({ turn, onOpen }: { turn: Turn; onOpen: (a: CitedArticle) => void }) {
   if (turn.error) {
     return (
-      <div className="rounded-2xl border border-red-300 bg-red-50 px-4 py-3 text-sm leading-7 text-red-700">
+      <div className="rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm leading-7 text-red-700">
         {turn.content}
       </div>
     );
@@ -192,11 +270,7 @@ function Answer({ turn, onOpen }: { turn: Turn; onOpen: (a: CitedArticle) => voi
   );
 
   return (
-    <div className="glass rounded-3xl rounded-tl-sm p-5 sm:p-6">
-      <div className="mb-3 flex items-center gap-2 text-sm text-brand">
-        <Sparkles className="size-4" />
-        {brand.nameAr}
-      </div>
+    <div className="fade-up rounded-3xl rounded-tl-md border border-ink/8 bg-bg-2 p-5 shadow-[0_18px_40px_-30px_rgba(30,38,72,0.4)] sm:p-6">
       <div className="answer leading-8 text-ink">
         <ReactMarkdown
           remarkPlugins={[remarkGfm]}
@@ -210,7 +284,7 @@ function Answer({ turn, onOpen }: { turn: Turn; onOpen: (a: CitedArticle) => voi
                   type="button"
                   onClick={() => onOpen(article)}
                   title={article.label}
-                  className="mx-0.5 inline-flex size-5 -translate-y-1 items-center justify-center rounded-md border border-lav/40 bg-lav/15 align-middle text-[11px] font-semibold text-brand transition hover:bg-lav/30"
+                  className="mx-0.5 inline-flex size-5 -translate-y-1 items-center justify-center rounded-md bg-lav/30 align-middle text-[11px] font-semibold text-brand transition hover:bg-brand hover:text-ivory"
                 >
                   {children}
                 </button>
@@ -223,17 +297,14 @@ function Answer({ turn, onOpen }: { turn: Turn; onOpen: (a: CitedArticle) => voi
       </div>
 
       {articles.length > 0 && (
-        <div className="mt-5 border-t border-ink/10 pt-4">
-          <div className="mb-3 flex items-center gap-2 text-xs text-ink-dim">
-            <BookOpen className="size-3.5" />
-            المواد المستشهد بها
-          </div>
+        <div className="mt-5 border-t border-ink/8 pt-4 lg:hidden">
+          <div className="mb-3 text-xs text-ink-dim">المواد المستشهد بها</div>
           <div className="flex flex-wrap gap-2">
             {articles.map((a, i) => (
               <button
                 key={a.id}
                 onClick={() => onOpen(a)}
-                className="inline-flex items-center gap-2 rounded-lg border border-lav/25 bg-bg/50 px-3 py-1.5 text-xs text-brand transition hover:border-lav/50"
+                className="inline-flex items-center gap-2 rounded-lg border border-ink/10 bg-ivory/60 px-3 py-1.5 text-xs text-brand transition hover:border-brand/40"
               >
                 <span className="font-semibold">{i + 1}</span>
                 <FileText className="size-3.5" />
@@ -255,14 +326,17 @@ function ArticleSheet({ article, onClose }: { article: CitedArticle; onClose: ()
   }, [onClose]);
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center bg-ink/40 backdrop-blur-sm sm:items-center" onClick={onClose}>
+    <div
+      className="fixed inset-0 z-50 flex items-end justify-center bg-ink/30 backdrop-blur-sm sm:items-center"
+      onClick={onClose}
+    >
       <div
-        className="brand-border glass max-h-[80vh] w-full max-w-2xl overflow-y-auto rounded-t-3xl bg-bg-2/95 p-6 sm:rounded-3xl"
+        className="sheet max-h-[80vh] w-full max-w-2xl overflow-y-auto rounded-t-3xl bg-bg-2 p-6 shadow-2xl sm:rounded-3xl"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-start justify-between gap-4">
           <div>
-            <div className="font-display text-xl font-bold text-brand">{article.label}</div>
+            <div className="font-display text-xl font-semibold text-brand">{article.label}</div>
             {article.title && <div className="mt-1 text-ink-soft">{article.title}</div>}
           </div>
           <button onClick={onClose} aria-label="إغلاق" className="rounded-lg p-1 text-ink-soft hover:text-ink">

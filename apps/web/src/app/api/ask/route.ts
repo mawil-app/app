@@ -7,6 +7,21 @@ const body = z.object({
     .array(z.object({ role: z.enum(["user", "assistant"]), content: z.string().min(1).max(4000) }))
     .min(1)
     .max(20),
+  options: z
+    .object({
+      mode: z.enum(["search", "analyze", "compare"]),
+      scope: z.string().max(40),
+      country: z.string().max(4),
+    })
+    .optional(),
+  attachment: z
+    .object({
+      name: z.string().max(200),
+      mediaType: z.enum(["application/pdf", "text/plain"]),
+      // base64 لملف حتى 3 ميغابايت تقريباً
+      data: z.string().min(1).max(4_200_000),
+    })
+    .optional(),
 });
 
 export const maxDuration = 300;
@@ -29,7 +44,7 @@ export async function POST(req: Request) {
     async start(controller) {
       const send = (e: AgentEvent) => controller.enqueue(encoder.encode(`${JSON.stringify(e)}\n`));
       try {
-        for await (const event of askMawil(parsed.data.messages)) send(event);
+        for await (const event of askMawil(parsed.data.messages, parsed.data.options, parsed.data.attachment)) send(event);
       } catch (err) {
         console.error("ask failed", err);
         let message = "حدث خطأ غير متوقع. حاول مرة أخرى.";

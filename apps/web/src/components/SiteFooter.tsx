@@ -8,8 +8,8 @@ export default function SiteFooter() {
       <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 px-5 py-8 text-sm text-ink-dim sm:flex-row">
         <div className="flex items-center gap-2">
           <Logo className="h-6 w-7" />
-          <span className="font-display font-bold text-ink">{brand.nameAr}</span>
-          <span className="hidden sm:inline">— {brand.taglineAr}</span>
+          <span className="font-brand font-semibold text-ink">{brand.nameAr}</span>
+          <span className="hidden sm:inline">— {brand.taglineArLight}</span>
         </div>
         <div className="flex items-center gap-5">
           <Link href="/privacy" className="hover:text-ink">سياسة الخصوصية</Link>
