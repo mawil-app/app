@@ -26,7 +26,7 @@ const serviceIcons: Record<ProviderKind, typeof Scale> = {
 
 const sampleQuestions = [
   "كيف أؤسس شركة ذات مسؤولية محدودة؟",
-  "متى يكون شرط التحكيم صحيحاً؟",
+  "كم مدة الإجازة السنوية للعامل؟",
   "ما حقوقي عند انتهاء عقد العمل؟",
 ];
 
@@ -83,15 +83,15 @@ function Nav() {
         </a>
         <div className="hidden items-center gap-8 text-sm text-ink-soft md:flex">
           <a href="#evidence" className="transition hover:text-gold-hi">الأنظمة</a>
-          <a href="#evidence" className="transition hover:text-gold-hi">{brand.agentNameAr}</a>
+          <a href="/ask" className="transition hover:text-gold-hi">{brand.agentNameAr}</a>
           <a href="#helpers" className="transition hover:text-gold-hi">الخدمات</a>
           <a href="#steps" className="transition hover:text-gold-hi">كيف يعمل</a>
         </div>
         <a
-          href="#join"
+          href="/ask"
           className="rounded-xl bg-gradient-to-l from-gold-hi via-gold to-gold-lo px-4 py-2 text-sm font-semibold text-bg shadow-[0_8px_30px_-8px_rgba(217,178,106,0.7)] transition hover:brightness-110"
         >
-          انضم مبكراً
+          {brand.agentNameAr}
         </a>
       </nav>
     </header>
@@ -127,30 +127,31 @@ function Hero() {
         </Reveal>
 
         <Reveal delay={0.3}>
-          <form action="#" className="gold-border glass mx-auto mt-10 flex max-w-xl items-center gap-2 rounded-2xl p-2 lg:mx-0">
+          <form action="/ask" className="gold-border glass mx-auto mt-10 flex max-w-xl items-center gap-2 rounded-2xl p-2 lg:mx-0">
             <Search className="ms-3 size-5 shrink-0 text-gold" />
             <input
               type="search"
-              disabled
-              placeholder="اسأل عن أي نظام سعودي…"
-              className="min-w-0 flex-1 bg-transparent px-2 py-3 text-base text-ink placeholder:text-ink-dim focus:outline-none disabled:cursor-not-allowed"
+              name="q"
+              required
+              placeholder="اسأل عن نظام العمل أو نظام الشركات…"
+              className="min-w-0 flex-1 bg-transparent px-2 py-3 text-base text-ink placeholder:text-ink-dim focus:outline-none"
             />
             <button
               type="submit"
-              disabled
-              className="shrink-0 whitespace-nowrap rounded-xl bg-gradient-to-l from-gold-hi via-gold to-gold-lo px-5 py-3 text-sm font-semibold text-bg disabled:opacity-90"
+              className="shrink-0 whitespace-nowrap rounded-xl bg-gradient-to-l from-gold-hi via-gold to-gold-lo px-5 py-3 text-sm font-semibold text-bg transition hover:brightness-110"
             >
               {brand.agentNameAr}
             </button>
           </form>
           <div className="mt-4 flex flex-wrap justify-center gap-2 lg:justify-start">
             {sampleQuestions.map((q) => (
-              <span
+              <a
                 key={q}
-                className="rounded-full border border-white/10 bg-white/[0.03] px-3 py-1.5 text-xs text-ink-soft"
+                href={`/ask?q=${encodeURIComponent(q)}`}
+                className="rounded-full border border-white/10 bg-white/[0.03] px-3 py-1.5 text-xs text-ink-soft transition hover:border-gold/40 hover:text-ink"
               >
                 {q}
-              </span>
+              </a>
             ))}
           </div>
         </Reveal>
