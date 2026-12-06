@@ -1,6 +1,7 @@
 import "server-only";
 import Anthropic from "@anthropic-ai/sdk";
 import { z } from "zod";
+import type { AskEvent, AskTurn, CitedArticle } from "@mawil/shared";
 import { articleLabel, getLawIndex, LAWS, type LawArticle, type LawId } from "./laws";
 
 /** «اسأل موئل»: وكيل يبحث في نصوص الأنظمة ثم يجيب مستشهداً بالمواد */
@@ -77,23 +78,9 @@ const TOOLS: Anthropic.Beta.Messages.BetaTool[] = [
   },
 ];
 
-export type AgentEvent =
-  | { type: "status"; text: string }
-  | { type: "answer"; text: string; articles: CitedArticle[] }
-  | { type: "error"; message: string };
-
-export interface CitedArticle {
-  id: string;
-  label: string;
-  title: string;
-  text: string;
-  page: number;
-}
-
-export interface ChatTurn {
-  role: "user" | "assistant";
-  content: string;
-}
+export type AgentEvent = AskEvent;
+export type ChatTurn = AskTurn;
+export type { CitedArticle };
 
 function snippet(a: LawArticle, max = 700): string {
   return a.text.length > max ? `${a.text.slice(0, max)}…` : a.text;
