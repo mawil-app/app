@@ -1,0 +1,15 @@
+# ينشر تحديثاً فورياً (OTA) لتطبيق الجوال عند كل دفع إلى main.
+# التحديث يصل للمستخدمين خلال دقائق من غير مراجعة أبل، ما دام لم يتغير
+# إصدار التطبيق (version في app.json) ولم تُضف مكتبات بكود أصلي.
+name: Publish update
+
+on:
+  push:
+    branches: ['main']
+
+jobs:
+  update:
+    name: Publish update
+    type: update
+    params:
+      branch: production
