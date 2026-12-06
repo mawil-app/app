@@ -19,12 +19,12 @@ export const metadata: Metadata = {
   title: `${brand.nameAr} — ${brand.storeLineAr}`,
   description: `${brand.nameAr}: ${brand.taglineAr}. الأنظمة السعودية، اسأل موئل، الترجمة القانونية، التحكيم، تأسيس الشركات.`,
   applicationName: brand.nameAr,
-  appleWebApp: { capable: true, title: brand.nameAr, statusBarStyle: "black" },
+  appleWebApp: { capable: true, title: brand.nameAr, statusBarStyle: "default" },
   icons: { apple: "/icons/apple-touch-icon.png" },
 };
 
 export const viewport: Viewport = {
-  themeColor: "#050d0c",
+  themeColor: "#fcfbf8",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
@@ -34,7 +34,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       dir="rtl"
       className={`${plexArabic.variable} ${alexandria.variable} h-full antialiased`}
     >
-      <body className="grain min-h-full flex flex-col">{children}</body>
+      <body className="min-h-full flex flex-col">{children}</body>
     </html>
   );
 }

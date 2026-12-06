@@ -8,8 +8,8 @@ export const metadata: Metadata = { title: `سياسة الخصوصية — ${br
 export default function PrivacyPage() {
   return (
     <main className="mx-auto w-full max-w-3xl px-5 py-16 leading-8 text-ink-soft">
-      <Link href="/" className="text-sm text-gold hover:text-gold-hi">← {brand.nameAr}</Link>
-      <h1 className="mt-6 font-display text-4xl font-bold text-gold-gradient">سياسة الخصوصية</h1>
+      <Link href="/" className="text-sm text-brand hover:text-brand">← {brand.nameAr}</Link>
+      <h1 className="mt-6 font-display text-4xl font-bold text-brand-gradient">سياسة الخصوصية</h1>
       <p className="mt-2 text-sm text-ink-dim">آخر تحديث: ديسمبر 2026</p>
 
       <section className="mt-10 space-y-4">
@@ -29,7 +29,7 @@ export default function PrivacyPage() {
         <p>{brand.disclaimerAr}</p>
         <h2 className="font-display text-2xl font-bold text-ink">التواصل</h2>
         <p>
-          لأي استفسار عن الخصوصية: <a className="text-gold-hi" href="mailto:support@mawil-app.com">support@mawil-app.com</a>
+          لأي استفسار عن الخصوصية: <a className="text-brand" href="mailto:support@mawil-app.com">support@mawil-app.com</a>
         </p>
       </section>
     </main>

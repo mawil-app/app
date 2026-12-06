@@ -61,3 +61,18 @@ export function getLawIndex(): LawIndex {
   }
   return index;
 }
+
+/** مواد نظام واحد بترتيبها في المصدر (للمكتبة) */
+export function lawArticles(id: LawId): LawArticle[] {
+  const meta = LAWS[id];
+  if (!meta) return [];
+  if (id === "labor") return labor as LawArticle[];
+  if (id === "companies") return companies as LawArticle[];
+  const pool = (meta.source === "moj" ? moj.articles : qadha.articles) as LawArticle[];
+  return pool.filter((a) => a.lawId === id);
+}
+
+/** تصنيف عرض موحّد للمكتبة */
+export function lawGroup(meta: LawMeta): string {
+  return meta.category?.trim() || "أنظمة أخرى";
+}

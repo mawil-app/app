@@ -96,10 +96,10 @@ export default function AskChat() {
       <div className="flex-1 space-y-6 py-8">
         {empty && (
           <div className="pt-6 text-center sm:pt-12">
-            <div className="mx-auto flex size-16 items-center justify-center rounded-2xl bg-gradient-to-br from-gold-hi to-gold-lo shadow-[0_20px_50px_-15px_rgba(217,178,106,0.6)]">
+            <div className="mx-auto flex size-16 items-center justify-center rounded-2xl bg-gradient-to-br from-brand-hi to-brand-lo shadow-[0_20px_50px_-15px_rgba(52,71,127,0.45)]">
               <Sparkles className="size-8 text-bg" />
             </div>
-            <h1 className="mt-6 font-display text-4xl font-bold text-gold-gradient sm:text-5xl">
+            <h1 className="mt-6 font-display text-4xl font-bold text-brand-gradient sm:text-5xl">
               {brand.agentNameAr}
             </h1>
             <p className="mx-auto mt-3 max-w-md leading-7 text-ink-soft">
@@ -110,7 +110,7 @@ export default function AskChat() {
                 <button
                   key={s}
                   onClick={() => ask(s)}
-                  className="glass rounded-xl px-4 py-3 text-start text-sm leading-6 text-ink-soft transition hover:border-gold/40 hover:text-ink"
+                  className="glass rounded-xl px-4 py-3 text-start text-sm leading-6 text-ink-soft transition hover:border-lav/40 hover:text-ink"
                 >
                   {s}
                 </button>
@@ -122,7 +122,7 @@ export default function AskChat() {
         {turns.map((t, i) =>
           t.role === "user" ? (
             <div key={i} className="flex justify-start">
-              <div className="max-w-[85%] rounded-2xl rounded-tr-sm border border-white/10 bg-white/[0.07] px-4 py-3 leading-7">
+              <div className="max-w-[85%] rounded-2xl rounded-tr-sm border border-ink/10 bg-lav/25 px-4 py-3 leading-7">
                 {t.content}
               </div>
             </div>
@@ -132,7 +132,7 @@ export default function AskChat() {
         )}
 
         {busy && status && (
-          <div className="flex items-center gap-3 text-sm text-gold-hi">
+          <div className="flex items-center gap-3 text-sm text-brand">
             <Loader2 className="size-4 animate-spin" />
             <span className="shimmer rounded-md px-1">{status}</span>
           </div>
@@ -145,7 +145,7 @@ export default function AskChat() {
           e.preventDefault();
           void ask(input);
         }}
-        className="gold-border glass sticky bottom-4 flex items-end gap-2 rounded-2xl p-2"
+        className="brand-border glass sticky bottom-4 flex items-end gap-2 rounded-2xl p-2"
       >
         <textarea
           value={input}
@@ -164,7 +164,7 @@ export default function AskChat() {
           type="submit"
           disabled={busy || !input.trim()}
           aria-label="أرسل"
-          className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-gold-hi via-gold to-gold-lo text-bg transition disabled:opacity-40"
+          className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-brand-hi via-brand to-brand-lo text-bg transition disabled:opacity-40"
         >
           {busy ? <Loader2 className="size-5 animate-spin" /> : <ArrowUp className="size-5" />}
         </button>
@@ -179,7 +179,7 @@ export default function AskChat() {
 function Answer({ turn, onOpen }: { turn: Turn; onOpen: (a: CitedArticle) => void }) {
   if (turn.error) {
     return (
-      <div className="rounded-2xl border border-red-400/30 bg-red-500/10 px-4 py-3 text-sm leading-7 text-red-200">
+      <div className="rounded-2xl border border-red-300 bg-red-50 px-4 py-3 text-sm leading-7 text-red-700">
         {turn.content}
       </div>
     );
@@ -193,7 +193,7 @@ function Answer({ turn, onOpen }: { turn: Turn; onOpen: (a: CitedArticle) => voi
 
   return (
     <div className="glass rounded-3xl rounded-tl-sm p-5 sm:p-6">
-      <div className="mb-3 flex items-center gap-2 text-sm text-gold">
+      <div className="mb-3 flex items-center gap-2 text-sm text-brand">
         <Sparkles className="size-4" />
         {brand.nameAr}
       </div>
@@ -210,7 +210,7 @@ function Answer({ turn, onOpen }: { turn: Turn; onOpen: (a: CitedArticle) => voi
                   type="button"
                   onClick={() => onOpen(article)}
                   title={article.label}
-                  className="mx-0.5 inline-flex size-5 -translate-y-1 items-center justify-center rounded-md border border-gold/40 bg-gold/15 align-middle text-[11px] font-semibold text-gold-hi transition hover:bg-gold/30"
+                  className="mx-0.5 inline-flex size-5 -translate-y-1 items-center justify-center rounded-md border border-lav/40 bg-lav/15 align-middle text-[11px] font-semibold text-brand transition hover:bg-lav/30"
                 >
                   {children}
                 </button>
@@ -223,7 +223,7 @@ function Answer({ turn, onOpen }: { turn: Turn; onOpen: (a: CitedArticle) => voi
       </div>
 
       {articles.length > 0 && (
-        <div className="mt-5 border-t border-white/10 pt-4">
+        <div className="mt-5 border-t border-ink/10 pt-4">
           <div className="mb-3 flex items-center gap-2 text-xs text-ink-dim">
             <BookOpen className="size-3.5" />
             المواد المستشهد بها
@@ -233,7 +233,7 @@ function Answer({ turn, onOpen }: { turn: Turn; onOpen: (a: CitedArticle) => voi
               <button
                 key={a.id}
                 onClick={() => onOpen(a)}
-                className="inline-flex items-center gap-2 rounded-lg border border-gold/25 bg-bg/50 px-3 py-1.5 text-xs text-gold-hi transition hover:border-gold/50"
+                className="inline-flex items-center gap-2 rounded-lg border border-lav/25 bg-bg/50 px-3 py-1.5 text-xs text-brand transition hover:border-lav/50"
               >
                 <span className="font-semibold">{i + 1}</span>
                 <FileText className="size-3.5" />
@@ -255,14 +255,14 @@ function ArticleSheet({ article, onClose }: { article: CitedArticle; onClose: ()
   }, [onClose]);
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/60 backdrop-blur-sm sm:items-center" onClick={onClose}>
+    <div className="fixed inset-0 z-50 flex items-end justify-center bg-ink/40 backdrop-blur-sm sm:items-center" onClick={onClose}>
       <div
-        className="gold-border glass max-h-[80vh] w-full max-w-2xl overflow-y-auto rounded-t-3xl bg-bg-2/95 p-6 sm:rounded-3xl"
+        className="brand-border glass max-h-[80vh] w-full max-w-2xl overflow-y-auto rounded-t-3xl bg-bg-2/95 p-6 sm:rounded-3xl"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-start justify-between gap-4">
           <div>
-            <div className="font-display text-xl font-bold text-gold-hi">{article.label}</div>
+            <div className="font-display text-xl font-bold text-brand">{article.label}</div>
             {article.title && <div className="mt-1 text-ink-soft">{article.title}</div>}
           </div>
           <button onClick={onClose} aria-label="إغلاق" className="rounded-lg p-1 text-ink-soft hover:text-ink">
