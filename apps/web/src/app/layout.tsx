@@ -18,6 +18,9 @@ const alexandria = Alexandria({
 export const metadata: Metadata = {
   title: `${brand.nameAr} — ${brand.storeLineAr}`,
   description: `${brand.nameAr}: ${brand.taglineAr}. الأنظمة السعودية، اسأل موئل، الترجمة القانونية، التحكيم، تأسيس الشركات.`,
+  applicationName: brand.nameAr,
+  appleWebApp: { capable: true, title: brand.nameAr, statusBarStyle: "black" },
+  icons: { apple: "/icons/apple-touch-icon.png" },
 };
 
 export const viewport: Viewport = {
