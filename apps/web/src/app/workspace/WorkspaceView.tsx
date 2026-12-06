@@ -3,7 +3,7 @@
 import { Download, FolderPlus, Loader2, MoreHorizontal, Plus, Search, Trash2, Upload, X } from "lucide-react";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { requestStatus, services } from "@mawil/shared";
+import { requestStatus, services, suggestedFolders } from "@mawil/shared";
 import RequireAuth from "@/components/auth/RequireAuth";
 import { useAuth } from "@/components/auth/AuthProvider";
 import { IconAttach, IconLaws, IconLawyer, IconRequest, IconResearch, IconSearch } from "@/components/icons/MawilIcons";
@@ -44,7 +44,7 @@ export default function WorkspaceView() {
 }
 
 function Inner() {
-  const { user } = useAuth();
+  const { user, profile } = useAuth();
   const db = supabase();
   const [view, setView] = useState<View>({ type: "all" });
   useEffect(() => {
@@ -172,7 +172,26 @@ function Inner() {
                 <FolderPlus className="size-4" />
               </button>
             </div>
-            {folders.length === 0 && <p className="px-3 text-xs leading-6 text-ink-dim">أنشئ ملفاً لكل موضوع، مثل «المسؤولية المدنية».</p>}
+            {folders.length === 0 && (
+              <div className="px-3">
+                <p className="text-xs leading-6 text-ink-dim">مقترحة لك:</p>
+                <div className="mt-1.5 flex flex-wrap gap-1.5">
+                  {suggestedFolders(profile?.usage, profile?.goals).map((t) => (
+                    <button
+                      key={t}
+                      onClick={async () => {
+                        const { data } = await db.from("folders").insert({ title: t }).select().single();
+                        await load();
+                        if (data) setView({ type: "folder", id: data.id });
+                      }}
+                      className="rounded-full border border-dashed border-brand/30 px-2.5 py-1 text-xs text-brand hover:bg-lav/15"
+                    >
+                      + {t}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
             <div className="space-y-0.5">
               {folders.map((f) => (
                 <NavBtn key={f.id} on={view.type === "folder" && view.id === f.id} onClick={() => { setView({ type: "folder", id: f.id }); setMenu(false); }}>

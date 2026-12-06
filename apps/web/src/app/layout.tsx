@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Alexandria, IBM_Plex_Sans_Arabic } from "next/font/google";
 import { brand } from "@mawil/shared";
 import Onboarding from "@/components/Onboarding";
+import PersonalizeGate from "@/components/Personalize";
 import AuthProvider from "@/components/auth/AuthProvider";
 import "./globals.css";
 
@@ -40,6 +41,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <AuthProvider>
           {children}
           <Onboarding />
+          <PersonalizeGate />
         </AuthProvider>
       </body>
     </html>

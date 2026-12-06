@@ -8,7 +8,7 @@ import { useAuth } from "@/components/auth/AuthProvider";
 import { NewPasswordForm } from "@/components/auth/PasswordForms";
 import { Field, Notice, Submit } from "@/components/auth/ui";
 import { supabase } from "@/lib/supabase/client";
-import WelcomeForm from "../welcome/WelcomeForm";
+import { PersonalizeFlow } from "@/components/Personalize";
 
 const sections = [
   { id: "profile", label: "البيانات الشخصية" },
@@ -49,7 +49,7 @@ function Inner() {
       </nav>
       <div key={tab} className="fade-up">
         {tab === "profile" && <ProfileForm />}
-        {tab === "usage" && <WelcomeForm embedded />}
+        {tab === "usage" && <PersonalizeFlow embedded />}
         {tab === "security" && <NewPasswordForm after="stay" />}
         {tab === "privacy" && <Privacy />}
       </div>

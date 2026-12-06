@@ -180,3 +180,32 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .explore-rings path, .explore-veil { animation: none !important; }
 }
+
+/* ───────── رحلة «اكتشف موئل» ───────── */
+@keyframes tw-backdrop { from { opacity: 0; } to { opacity: 1; } }
+.tw-backdrop { animation: tw-backdrop 0.35s ease-out; }
+@keyframes tw-panel { from { opacity: 0; transform: translateY(24px) scale(0.98); } to { opacity: 1; transform: none; } }
+.tw-panel { animation: tw-panel 0.5s cubic-bezier(0.2, 0.8, 0.2, 1); }
+@keyframes tw-text-next { from { opacity: 0; transform: translateX(-28px); } to { opacity: 1; transform: none; } }
+@keyframes tw-text-prev { from { opacity: 0; transform: translateX(28px); } to { opacity: 1; transform: none; } }
+.tw-text-next { animation: tw-text-next 0.55s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.tw-text-prev { animation: tw-text-prev 0.55s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+@keyframes tw-draw { to { stroke-dashoffset: 0; } }
+.tw-draw { stroke-dasharray: var(--len, 400); stroke-dashoffset: var(--len, 400); animation: tw-draw 1.2s cubic-bezier(0.6, 0, 0.2, 1) forwards; }
+@keyframes tw-rise { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+.tw-rise { opacity: 0; animation: tw-rise 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) forwards; }
+@keyframes tw-pop { from { opacity: 0; transform: scale(0.5); } to { opacity: 1; transform: scale(1); } }
+.tw-pop { opacity: 0; transform-box: fill-box; transform-origin: center; animation: tw-pop 0.6s cubic-bezier(0.3, 1.4, 0.5, 1) forwards; }
+@keyframes tw-fade { from { opacity: 0; } to { opacity: 1; } }
+.tw-fade { opacity: 0; animation: tw-fade 0.8s ease-out forwards; }
+@keyframes tw-ripple { 0% { opacity: 0.7; transform: scale(1); } 100% { opacity: 0; transform: scale(1.3); } }
+.tw-ripple { transform-box: fill-box; transform-origin: 50% 100%; animation: tw-ripple 2.6s ease-out infinite; opacity: 0; }
+@keyframes tw-drift { 0% { transform: translateX(0) rotate(45deg); opacity: 0; } 20% { opacity: 1; } 85% { opacity: 1; } 100% { transform: translateX(var(--dx, 100px)) rotate(45deg); opacity: 0; } }
+.tw-drift { transform-box: fill-box; transform-origin: center; animation: tw-drift 2.8s ease-in infinite; opacity: 0; }
+@keyframes tw-glow { 0%, 100% { opacity: 0.3; } 50% { opacity: 1; } }
+.tw-glow { animation: tw-glow 2.4s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .tw-backdrop, .tw-panel, .tw-text-next, .tw-text-prev, .tw-rise, .tw-pop, .tw-fade { animation: none; opacity: 1; transform: none; }
+  .tw-draw { animation: none; stroke-dashoffset: 0; }
+  .tw-ripple, .tw-drift, .tw-glow { animation: none; opacity: 0.5; }
+}

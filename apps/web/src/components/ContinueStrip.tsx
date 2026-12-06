@@ -3,7 +3,7 @@
 import { Folder, MessageSquare, Search, BookOpen, FileText } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { requestStatus } from "@mawil/shared";
+import { personalShortcuts, requestStatus } from "@mawil/shared";
 import { supabase } from "@/lib/supabase/client";
 import { useAuth } from "./auth/AuthProvider";
 
@@ -39,8 +39,11 @@ export default function ContinueStrip() {
     });
   }, [user]);
 
-  if (!user || !items.length) return null;
+  const shortcuts = profile?.personalized_at ? personalShortcuts(profile.usage, profile.goals) : [];
+  if (!user || (!items.length && !shortcuts.length)) return null;
   return (
+    <>
+    {items.length > 0 && (
     <section className="fade-up mt-10">
       <div className="mb-3 flex items-baseline justify-between px-1">
         <h2 className="font-display text-lg font-semibold text-ink">
@@ -66,5 +69,22 @@ export default function ContinueStrip() {
         ))}
       </div>
     </section>
+    )}
+    {shortcuts.length > 0 && (
+      <section className="fade-up mt-8">
+        <h2 className="mb-3 px-1 font-display text-lg font-semibold text-ink">
+          {items.length ? "مقترح لك" : `مقترح لك${profile?.full_name ? `، ${profile.full_name.split(" ")[0]}` : ""}`}
+        </h2>
+        <div className="grid gap-3 sm:grid-cols-3">
+          {shortcuts.map((s) => (
+            <Link key={s.id} href={s.href} className="group rounded-2xl bg-ivory p-4 ring-1 ring-ink/5 transition hover:-translate-y-0.5 hover:ring-brand/30">
+              <div className="font-semibold text-ink group-hover:text-brand">{s.titleAr}</div>
+              <div className="mt-1 text-xs leading-5 text-ink-soft">{s.hintAr}</div>
+            </Link>
+          ))}
+        </div>
+      </section>
+    )}
+    </>
   );
 }

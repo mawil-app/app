@@ -10,6 +10,7 @@ import {
   brand,
   legalScopes,
   placeLabel,
+  personalQuestions,
   searchModes,
   type AskEvent as AgentEvent,
   type AskAttachment,
@@ -46,6 +47,8 @@ export default function AskChat() {
   const [open, setOpen] = useState<CitedArticle | null>(null);
   const [convId, setConvId] = useState<string | null>(null);
   const [recent, setRecent] = useState<ConversationRow[]>([]);
+  const { profile } = useAuth();
+  const personal = profile?.personalized_at ? personalQuestions(profile.usage, profile.goals) : [];
   const bottomRef = useRef<HTMLDivElement>(null);
   const started = useRef(false);
 
@@ -64,7 +67,12 @@ export default function AskChat() {
     }
     const params = new URLSearchParams(window.location.search);
     const scope = params.get("scope");
-    const base = { ...EMPTY, scope: legalScopes.some((s) => s.id === scope) ? scope! : "all" };
+    const mode = params.get("mode");
+    const base = {
+      ...EMPTY,
+      scope: legalScopes.some((s) => s.id === scope) ? scope! : "all",
+      mode: searchModes.some((m) => m.id === mode) ? (mode as typeof EMPTY.mode) : EMPTY.mode,
+    };
     setComposer(base);
     const c = params.get("c");
     if (c) {
@@ -200,6 +208,22 @@ export default function AskChat() {
         <div className="fade-up mt-8" style={{ animationDelay: "60ms" }}>
           <SearchComposer variant="hero" state={composer} onChange={setComposer} onSubmit={() => void ask(composer)} busy={busy} />
         </div>
+        {personal.length > 0 && composer.mode === "search" && !composer.q && (
+          <div className="fade-up mt-8" style={{ animationDelay: "90ms" }}>
+            <div className="mb-3 text-sm font-medium text-ink-dim">مقترحة لك بحسب اهتماماتك</div>
+            <div className="flex flex-wrap gap-2">
+              {personal.map((q) => (
+                <button
+                  key={q}
+                  onClick={() => void ask({ ...composer, q })}
+                  className="rounded-full border border-brand/20 bg-bg-2 px-4 py-2 text-sm text-ink-soft transition hover:border-brand/40 hover:text-ink"
+                >
+                  {q}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
         {recent.length > 0 && (
           <div className="fade-up mt-10" style={{ animationDelay: "120ms" }}>
             <div className="mb-3 flex items-center gap-2 text-sm font-medium text-ink-dim">

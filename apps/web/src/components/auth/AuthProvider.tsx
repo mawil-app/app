@@ -12,6 +12,8 @@ export interface Profile {
   account_type: AccountType;
   role: AppRole;
   usage: Usage | null;
+  goals: string[];
+  personalized_at: string | null;
   country: string;
   prefs: Record<string, unknown>;
   activity_enabled: boolean;
