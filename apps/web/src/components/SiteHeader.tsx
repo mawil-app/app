@@ -7,6 +7,15 @@ import { Suspense, useEffect, useRef, useState } from "react";
 import { brand } from "@mawil/shared";
 import { supabase } from "@/lib/supabase/client";
 import Logo from "./Logo";
+
+const TRACK_EVENT = "mawil:track";
+/** «المكتبة» و«الخدمات» والصفحة الرئيسية مفتوحة: نبدّل المسار مباشرة بدل الانتقال */
+function onHashLink(e: React.MouseEvent, href: string, pathname: string) {
+  if (!href.startsWith("/#") || pathname !== "/") return;
+  e.preventDefault();
+  history.replaceState(null, "", href);
+  window.dispatchEvent(new Event(TRACK_EVENT));
+}
 import { useAuth } from "./auth/AuthProvider";
 
 const links = [
@@ -72,6 +81,7 @@ function Header() {
               <Link
                 key={l.href}
                 href={l.href}
+                onClick={(e) => onHashLink(e, l.href, pathname)}
                 className={`relative rounded-lg px-3 py-2 text-[0.95rem] transition hover:text-ink ${active ? "font-medium text-ink" : "text-ink-soft"}`}
               >
                 {l.label}
@@ -143,7 +153,15 @@ function Header() {
       {menu && (
         <div className="pop max-h-[calc(100dvh-4rem)] overflow-y-auto border-t border-ink/[0.06] bg-bg-2 px-5 pt-2 pb-5 md:hidden">
           {links.map((l) => (
-            <Link key={l.href} href={l.href} onClick={() => setMenu(false)} className="block border-b border-ink/5 py-3 text-ink">
+            <Link
+              key={l.href}
+              href={l.href}
+              onClick={(e) => {
+                setMenu(false);
+                onHashLink(e, l.href, pathname);
+              }}
+              className="block border-b border-ink/5 py-3 text-ink"
+            >
               {l.label}
             </Link>
           ))}

@@ -36,6 +36,9 @@ import {
 
 type Track = "library" | "services";
 
+/** يطلقه الهيدر عند الضغط على «المكتبة» أو «الخدمات» والصفحة الرئيسية مفتوحة */
+export const TRACK_EVENT = "mawil:track";
+
 const sectionIcons: Record<LibrarySection, typeof IconLaws> = {
   laws: IconLaws,
   circulars: IconCirculars,
@@ -66,8 +69,15 @@ export default function HomeExplorer() {
       }
     };
     sync();
+    // الضغط على الرابط والصفحة الرئيسية مفتوحة لا يطلق hashchange، فيرسل الهيدر حدثاً خاصاً
     window.addEventListener("hashchange", sync);
-    return () => window.removeEventListener("hashchange", sync);
+    window.addEventListener("popstate", sync);
+    window.addEventListener(TRACK_EVENT, sync);
+    return () => {
+      window.removeEventListener("hashchange", sync);
+      window.removeEventListener("popstate", sync);
+      window.removeEventListener(TRACK_EVENT, sync);
+    };
   }, []);
 
   const switchTrack = (t: Track) => {
