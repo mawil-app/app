@@ -2,11 +2,11 @@ import { brand } from "@mawil/shared";
 import Constants from "expo-constants";
 import { Linking, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import Icon, { type IconName } from "../../components/Icon";
-import Logo from "../../components/Logo";
-import { Card } from "../../components/ui";
-import { colors, fonts, rtl } from "../../lib/theme";
-import { openSite } from "../../lib/web";
+import Icon, { type IconName } from "../components/Icon";
+import Logo from "../components/Logo";
+import { Card, Header } from "../components/ui";
+import { colors, fonts, rtl } from "../lib/theme";
+import { openSite } from "../lib/web";
 
 const stages = [
   { title: "تستدلّ", body: "نصوص الأنظمة واللوائح من مصادرها الرسمية، مادةً مادة." },
@@ -25,7 +25,9 @@ const links: { label: string; icon: IconName; go: () => void }[] = [
 export default function About() {
   const insets = useSafeAreaInsets();
   return (
-    <ScrollView contentContainerStyle={{ paddingTop: insets.top + 30, paddingBottom: 40, paddingHorizontal: 20, gap: 12 }}>
+    <View style={{ flex: 1 }}>
+    <Header title="عن موئل" />
+    <ScrollView contentContainerStyle={{ paddingTop: 24, paddingBottom: insets.bottom + 40, paddingHorizontal: 20, gap: 12 }}>
       <View style={{ alignItems: "center", marginBottom: 10 }}>
         <Logo size={58} />
         <Text style={st.name}>{brand.nameArVocalized}</Text>
@@ -51,6 +53,7 @@ export default function About() {
       <Text style={st.foot}>{brand.disclaimerAr}</Text>
       <Text style={st.foot}>الإصدار {Constants.expoConfig?.version ?? "1.0.0"}</Text>
     </ScrollView>
+    </View>
   );
 }
 

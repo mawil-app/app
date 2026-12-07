@@ -149,24 +149,20 @@ function Privacy() {
       </Row>
       <Row
         title="حذف الحساب والبيانات"
-        body={
-          profile?.deletion_requested_at
-            ? "استلمنا طلب الحذف، وسيُحذف حسابك وبياناتك خلال ٣٠ يوماً كحد أقصى."
-            : "نحذف حسابك وجميع بياناتك المحفوظة. لا يمكن التراجع بعد التنفيذ."
-        }
+        body="نحذف حسابك وجميع بياناتك المحفوظة فوراً. لا يمكن التراجع بعد التنفيذ."
       >
-        {!profile?.deletion_requested_at && (
-          <button
-            onClick={async () => {
-              if (!confirm("تأكيد طلب حذف الحساب وجميع البيانات؟")) return;
-              await db.from("profiles").update({ deletion_requested_at: new Date().toISOString() }).eq("id", user!.id);
-              await refresh();
-            }}
-            className="rounded-lg bg-red-700 px-3 py-2 text-sm font-semibold text-white hover:bg-red-800"
-          >
-            طلب حذف الحساب
-          </button>
-        )}
+        <button
+          onClick={async () => {
+            if (!confirm("تأكيد حذف الحساب وجميع البيانات نهائياً؟")) return;
+            const { error } = await db.rpc("delete_my_account");
+            if (error) return setMsg("تعذّر حذف الحساب. حاول مرة أخرى أو راسلنا.");
+            await signOut();
+            router.replace("/");
+          }}
+          className="rounded-lg bg-red-700 px-3 py-2 text-sm font-semibold text-white hover:bg-red-800"
+        >
+          حذف الحساب نهائياً
+        </button>
       </Row>
       {msg && <Notice tone="ok">{msg}</Notice>}
       <button

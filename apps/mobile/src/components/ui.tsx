@@ -1,6 +1,6 @@
 import { router } from "expo-router";
 import type { ReactNode } from "react";
-import { Pressable, StyleSheet, Text, View, type StyleProp, type ViewStyle } from "react-native";
+import { Pressable, StyleSheet, Text, TextInput, View, type StyleProp, type ViewStyle } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { colors, fonts, rtl, shadow } from "../lib/theme";
 import Icon from "./Icon";
@@ -100,4 +100,61 @@ export const s = StyleSheet.create({
   },
   btnGhost: { backgroundColor: colors.lavSoft },
   btnText: { fontFamily: fonts.semibold, fontSize: 15.5, color: colors.ivory },
+});
+
+/** حقل إدخال بعنوان */
+export function Field({
+  label,
+  value,
+  onChangeText,
+  secure,
+  email,
+  placeholder,
+}: {
+  label: string;
+  value: string;
+  onChangeText: (t: string) => void;
+  secure?: boolean;
+  email?: boolean;
+  placeholder?: string;
+}) {
+  return (
+    <View style={{ gap: 6 }}>
+      <Text style={f.label}>{label}</Text>
+      <TextInput
+        value={value}
+        onChangeText={onChangeText}
+        secureTextEntry={secure}
+        autoCapitalize="none"
+        autoCorrect={false}
+        keyboardType={email ? "email-address" : "default"}
+        textContentType={email ? "emailAddress" : secure ? "password" : "name"}
+        autoComplete={email ? "email" : secure ? "password" : "name"}
+        placeholder={placeholder}
+        placeholderTextColor={colors.mauve}
+        style={[f.input, (email || secure) && { textAlign: "left", writingDirection: "ltr" }]}
+      />
+    </View>
+  );
+}
+
+export function Notice({ text, ok }: { text: string; ok?: boolean }) {
+  return <Text style={[f.notice, ok ? { backgroundColor: "#e8f5ee", color: "#1d6b46" } : { backgroundColor: "#fdecea", color: colors.danger }]}>{text}</Text>;
+}
+
+const f = StyleSheet.create({
+  label: { ...rtl, fontFamily: fonts.medium, fontSize: 14, color: colors.inkSoft },
+  input: {
+    minHeight: 50,
+    borderRadius: 14,
+    backgroundColor: colors.bg2,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: colors.line,
+    paddingHorizontal: 14,
+    fontFamily: fonts.regular,
+    fontSize: 15.5,
+    color: colors.ink,
+    textAlign: "right",
+  },
+  notice: { ...rtl, fontFamily: fonts.regular, fontSize: 14, lineHeight: 23, borderRadius: 14, padding: 12, overflow: "hidden" },
 });

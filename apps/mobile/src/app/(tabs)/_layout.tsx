@@ -23,7 +23,7 @@ export default function TabsLayout() {
       <Tabs.Screen name="index" options={tab("الرئيسية", "home")} />
       <Tabs.Screen name="library" options={tab("المكتبة", "library")} />
       <Tabs.Screen name="services" options={tab("الخدمات", "services")} />
-      <Tabs.Screen name="about" options={tab("عن موئل", "about")} />
+      <Tabs.Screen name="account" options={tab("حسابي", "user")} />
     </Tabs>
   );
 }

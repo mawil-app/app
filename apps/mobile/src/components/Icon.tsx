@@ -1,6 +1,6 @@
 import Svg, { Circle, Path } from "react-native-svg";
 
-export type IconName = "home" | "library" | "services" | "about" | "search" | "send" | "back" | "close" | "chevron" | "spark" | "external" | "mail";
+export type IconName = "home" | "library" | "services" | "about" | "search" | "send" | "back" | "close" | "chevron" | "spark" | "external" | "mail" | "check" | "user";
 
 /** أيقونات خطية بسيطة مستوحاة من أقواس الهوية */
 export default function Icon({ name, size = 24, color = "#141a38", stroke = 1.8 }: { name: IconName; size?: number; color?: string; stroke?: number }) {
@@ -33,6 +33,13 @@ export default function Icon({ name, size = 24, color = "#141a38", stroke = 1.8 
       {name === "close" && <Path {...p} d="M6 6l12 12M18 6L6 18" />}
       {name === "spark" && <Path {...p} d="M12 3.5l1.9 5.6 5.6 1.9-5.6 1.9L12 18.5l-1.9-5.6L4.5 11l5.6-1.9z" />}
       {name === "external" && <Path {...p} d="M14 5h5v5M19 5l-8 8M17 14v4a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 5 18V8.5A1.5 1.5 0 0 1 6.5 7H10" />}
+      {name === "check" && <Path {...p} d="M5 12.5l4.5 4.5L19 7.5" />}
+      {name === "user" && (
+        <>
+          <Circle {...p} cx="12" cy="8.5" r="3.8" />
+          <Path {...p} d="M4.5 20a7.5 7.5 0 0 1 15 0" />
+        </>
+      )}
       {name === "mail" && <Path {...p} d="M4 6.5h16v11H4zM4.5 7l7.5 6 7.5-6" />}
     </Svg>
   );

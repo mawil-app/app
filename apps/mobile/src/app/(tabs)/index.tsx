@@ -1,8 +1,9 @@
-import { brand, countries, searchModes, type SearchMode } from "@mawil/shared";
+import { brand, countries, personalQuestions, searchModes, type SearchMode } from "@mawil/shared";
 import { router } from "expo-router";
 import { useState } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { useAuth } from "../../components/AuthProvider";
 import Icon from "../../components/Icon";
 import Logo from "../../components/Logo";
 import { Card, Chip } from "../../components/ui";
@@ -23,6 +24,10 @@ export default function Home() {
   const [q, setQ] = useState("");
   const [mode, setMode] = useState<SearchMode>("search");
   const current = modes.find((m) => m.id === mode) ?? modes[0];
+  const { profile } = useAuth();
+  const personal = mode === "search" && profile?.personalized_at ? personalQuestions(profile.usage, profile.goals, 3) : [];
+  const suggestions = personal.length ? personal : current.suggestions.slice(0, 3);
+  const first = profile?.full_name?.trim().split(/\s+/)[0];
 
   return (
     <ScrollView
@@ -60,7 +65,8 @@ export default function Home() {
       </View>
 
       <View style={{ gap: 8, marginTop: 14 }}>
-        {current.suggestions.slice(0, 3).map((s) => (
+        {personal.length > 0 && <Text style={st.forYou}>{first ? `${first}، ` : ""}مقترحة لك بحسب اهتماماتك</Text>}
+        {suggestions.map((s) => (
           <Pressable key={s} onPress={() => openAsk(s, mode)} style={st.suggestion}>
             <Icon name="spark" size={16} color={colors.mauve} />
             <Text style={st.suggestionText}>{s}</Text>
@@ -105,6 +111,7 @@ const st = StyleSheet.create({
   hint: { ...rtl, fontFamily: fonts.regular, fontSize: 12.5, color: colors.inkDim, marginTop: 10 },
   suggestion: { flexDirection: "row", alignItems: "center", gap: 10, borderRadius: 16, backgroundColor: colors.ivory, paddingHorizontal: 14, paddingVertical: 12 },
   suggestionText: { ...rtl, flex: 1, fontFamily: fonts.regular, fontSize: 14, lineHeight: 22, color: colors.inkSoft },
+  forYou: { ...rtl, fontFamily: fonts.medium, fontSize: 13, color: colors.mauve },
   pillar: { flexDirection: "row", alignItems: "center", gap: 12 },
   pillarTitle: { ...rtl, fontFamily: fonts.bold, fontSize: 19, lineHeight: 30, color: colors.brand },
   pillarBody: { ...rtl, fontFamily: fonts.regular, fontSize: 14, lineHeight: 23, color: colors.inkSoft },
