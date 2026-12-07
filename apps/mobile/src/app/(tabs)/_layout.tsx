@@ -1,5 +1,5 @@
 import { Tabs } from "expo-router";
-import { StyleSheet } from "react-native";
+import { Platform, StyleSheet } from "react-native";
 import Icon, { type IconName } from "../../components/Icon";
 import { colors, fonts } from "../../lib/theme";
 
@@ -16,7 +16,7 @@ export default function TabsLayout() {
         tabBarActiveTintColor: colors.brand,
         tabBarInactiveTintColor: colors.mauve,
         tabBarLabelStyle: { fontFamily: fonts.medium, fontSize: 11.5 },
-        tabBarStyle: { backgroundColor: colors.bg2, borderTopColor: colors.line, borderTopWidth: StyleSheet.hairlineWidth },
+        tabBarStyle: { backgroundColor: colors.bg2, borderTopColor: colors.line, borderTopWidth: StyleSheet.hairlineWidth, ...(Platform.OS === "web" ? { height: 64, paddingBottom: 8 } : {}) },
         sceneStyle: { backgroundColor: colors.bg },
       }}
     >

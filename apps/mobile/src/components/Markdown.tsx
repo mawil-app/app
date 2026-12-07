@@ -29,7 +29,7 @@ export default function Markdown({ text, onCite }: { text: string; onCite: (id: 
             return (
               <View key={i} style={[styles.li, { paddingStart: b.indent * 16 }]}>
                 <Text style={[styles.base, styles.marker]}>{b.marker}</Text>
-                <Text style={[styles.base, { flex: 1 }]}>{inline}</Text>
+                <Text style={[styles.base, { flex: 1, minWidth: 0 }]}>{inline}</Text>
               </View>
             );
           case "hr":

@@ -100,7 +100,7 @@ const st = StyleSheet.create({
   search: { marginTop: 26, backgroundColor: colors.bg2, borderRadius: 24, padding: 14, ...shadow, borderWidth: StyleSheet.hairlineWidth, borderColor: colors.line },
   modes: { flexDirection: "row", gap: 8, marginBottom: 10 },
   inputRow: { flexDirection: "row", alignItems: "center", gap: 8 },
-  input: { flex: 1, minHeight: 50, borderRadius: 16, backgroundColor: colors.bg, paddingHorizontal: 14, fontFamily: fonts.regular, fontSize: 15.5, color: colors.ink, textAlign: "right" },
+  input: { flex: 1, minWidth: 0, minHeight: 50, borderRadius: 16, backgroundColor: colors.bg, paddingHorizontal: 14, fontFamily: fonts.regular, fontSize: 15.5, color: colors.ink, textAlign: "right" },
   go: { width: 50, height: 50, borderRadius: 16, backgroundColor: colors.brand, alignItems: "center", justifyContent: "center" },
   hint: { ...rtl, fontFamily: fonts.regular, fontSize: 12.5, color: colors.inkDim, marginTop: 10 },
   suggestion: { flexDirection: "row", alignItems: "center", gap: 10, borderRadius: 16, backgroundColor: colors.ivory, paddingHorizontal: 14, paddingVertical: 12 },
