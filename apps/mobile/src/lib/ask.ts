@@ -1,16 +1,17 @@
 import { fetch } from "expo/fetch";
-import { brand, type AskEvent, type AskTurn } from "@mawil/shared";
+import { brand, type AskEvent, type AskTurn, type SearchMode } from "@mawil/shared";
 
 /** يرسل السؤال إلى خادم موئل ويستقبل الأحداث أولاً بأول (NDJSON) */
 export async function streamAsk(
   messages: AskTurn[],
   onEvent: (event: AskEvent) => void,
   signal?: AbortSignal,
+  mode: SearchMode = "search",
 ): Promise<void> {
   const res = await fetch(`${brand.siteUrl}/api/ask`, {
     method: "POST",
     headers: { "Content-Type": "application/json", Accept: "application/x-ndjson" },
-    body: JSON.stringify({ messages: messages.slice(-12) }),
+    body: JSON.stringify({ messages: messages.slice(-12), options: { mode, scope: "all", countries: ["sa"] } }),
     signal,
   });
 

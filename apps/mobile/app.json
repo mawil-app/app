@@ -5,7 +5,7 @@
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
-    "userInterfaceStyle": "dark",
+    "userInterfaceStyle": "light",
     "ios": {
       "supportsTablet": false,
       "bundleIdentifier": "app.mawil",
@@ -18,7 +18,7 @@
     },
     "android": {
       "adaptiveIcon": {
-        "backgroundColor": "#050d0c",
+        "backgroundColor": "#f8f7f3",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
@@ -37,9 +37,9 @@
         "expo-splash-screen",
         {
           "image": "./assets/splash-icon.png",
-          "imageWidth": 160,
+          "imageWidth": 180,
           "resizeMode": "contain",
-          "backgroundColor": "#050d0c"
+          "backgroundColor": "#f8f7f3"
         }
       ],
       [
@@ -48,10 +48,11 @@
           "supportsRTL": true,
           "forcesRTL": true
         }
-      ]
+      ],
+      "expo-web-browser"
     ],
-    "backgroundColor": "#050d0c",
-    "description": "موئل: الأنظمة السعودية ومساعد ذكي يجيب من نصوص المواد مع الاستشهاد بها، وخدمات قانونية.",
+    "backgroundColor": "#f8f7f3",
+    "description": "موئل: مكتبة الأنظمة الخليجية، و«اسأل موئل» يجيب من نصوص المواد مع الاستشهاد بها، وخدمات قانونية من مختصين موثّقين.",
     "experiments": {
       "typedRoutes": true
     },

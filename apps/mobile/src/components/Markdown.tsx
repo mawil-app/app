@@ -116,7 +116,7 @@ function renderInline(text: string, onCite: (id: string) => void): ReactNode[] {
       );
     } else if (m[4] !== undefined) {
       parts.push(
-        <Text key={k++} style={{ color: colors.goldHi }}>
+        <Text key={k++} style={{ color: colors.brand }}>
           {m[4]}
         </Text>,
       );
@@ -129,16 +129,16 @@ function renderInline(text: string, onCite: (id: string) => void): ReactNode[] {
 
 const styles = StyleSheet.create({
   base: { fontFamily: fonts.regular, fontSize: 16, lineHeight: 29, color: colors.ink, textAlign: "left", writingDirection: "rtl" },
-  h2: { fontFamily: fonts.display, fontSize: 19, lineHeight: 30, color: colors.goldHi, marginTop: 6 },
-  h3: { fontFamily: fonts.bold, fontSize: 17, lineHeight: 28, color: colors.goldHi, marginTop: 4 },
-  quote: { borderStartWidth: 2, borderStartColor: colors.gold, paddingStart: 12, paddingVertical: 2 },
+  h2: { fontFamily: fonts.bold, fontSize: 18.5, lineHeight: 30, color: colors.brand, marginTop: 6 },
+  h3: { fontFamily: fonts.bold, fontSize: 16.5, lineHeight: 28, color: colors.brand, marginTop: 4 },
+  quote: { borderStartWidth: 2, borderStartColor: colors.lav, paddingStart: 12, paddingVertical: 2 },
   li: { flexDirection: "row", gap: 8 },
-  marker: { color: colors.gold, fontFamily: fonts.bold, minWidth: 14 },
+  marker: { color: colors.mauve, fontFamily: fonts.bold, minWidth: 14 },
   hr: { height: 1, backgroundColor: colors.line, marginVertical: 4 },
   cite: {
     fontFamily: fonts.bold,
     fontSize: 12,
-    color: colors.goldHi,
-    backgroundColor: "rgba(217,178,106,0.18)",
+    color: colors.brand,
+    backgroundColor: colors.lavSoft,
   },
 });

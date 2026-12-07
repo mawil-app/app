@@ -1,27 +1,37 @@
-/** ألوان وخطوط موئل في التطبيق (نفس هوية الموقع) */
+/** ألوان وخطوط موئل في التطبيق: نفس هوية الموقع */
 export const colors = {
-  bg: "#050d0c",
-  bg2: "#0a1715",
-  card: "rgba(255,255,255,0.045)",
-  cardStrong: "rgba(255,255,255,0.08)",
-  line: "rgba(255,255,255,0.10)",
-  ink: "#f3ede1",
-  inkSoft: "#b9b3a6",
-  inkDim: "#7d786e",
-  gold: "#d9b26a",
-  goldHi: "#f6e0aa",
-  goldLo: "#9c7230",
-  emerald: "#1f6b5c",
-  danger: "#f2a7a7",
+  bg: "#f8f7f3",
+  bg2: "#ffffff",
+  ivory: "#f3eee4",
+  ink: "#141a38",
+  inkSoft: "#343b5e",
+  inkDim: "#5d5880",
+  brand: "#34477f",
+  brandHi: "#4a5e9c",
+  brandLo: "#1e2648",
+  mauve: "#8c84a6",
+  lav: "#b7add0",
+  lavSoft: "rgba(183,173,208,0.22)",
+  line: "rgba(20,26,56,0.09)",
+  danger: "#b42318",
 } as const;
-
-export const goldGradient = [colors.goldHi, "#d4a556", colors.goldLo] as const;
 
 export const fonts = {
   regular: "IBMPlexSansArabic_400Regular",
   medium: "IBMPlexSansArabic_500Medium",
   semibold: "IBMPlexSansArabic_600SemiBold",
   bold: "IBMPlexSansArabic_700Bold",
-  display: "Alexandria_700Bold",
-  displayHeavy: "Alexandria_800ExtraBold",
+  brand: "Alexandria_700Bold",
 } as const;
+
+/** ظل البطاقات الخفيف */
+export const shadow = {
+  shadowColor: "#141a38",
+  shadowOpacity: 0.06,
+  shadowRadius: 14,
+  shadowOffset: { width: 0, height: 6 },
+  elevation: 2,
+} as const;
+
+/** نص عربي يبدأ من اليمين */
+export const rtl = { textAlign: "left", writingDirection: "rtl" } as const;

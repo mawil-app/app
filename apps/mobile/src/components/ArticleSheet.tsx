@@ -36,20 +36,18 @@ export default function ArticleSheet({ article, onClose }: { article: CitedArtic
 }
 
 const styles = StyleSheet.create({
-  scrim: { flex: 1, backgroundColor: "rgba(0,0,0,0.6)" },
+  scrim: { flex: 1, backgroundColor: "rgba(20,26,56,0.35)" },
   sheet: {
     maxHeight: "80%",
     backgroundColor: colors.bg2,
     borderTopLeftRadius: 28,
     borderTopRightRadius: 28,
-    borderWidth: 1,
-    borderColor: "rgba(217,178,106,0.3)",
     paddingHorizontal: 22,
     paddingTop: 10,
   },
   handle: { alignSelf: "center", width: 44, height: 5, borderRadius: 3, backgroundColor: colors.line, marginBottom: 14 },
   head: { flexDirection: "row", alignItems: "flex-start", gap: 12 },
-  label: { fontFamily: fonts.display, fontSize: 19, lineHeight: 30, color: colors.goldHi, textAlign: "left" },
+  label: { fontFamily: fonts.bold, fontSize: 18, lineHeight: 30, color: colors.brand, textAlign: "left" },
   title: { fontFamily: fonts.medium, fontSize: 15, color: colors.inkSoft, marginTop: 2, textAlign: "left" },
   close: { color: colors.inkSoft, fontSize: 20, padding: 4 },
   body: { fontFamily: fonts.regular, fontSize: 16, lineHeight: 30, color: colors.ink, marginTop: 16, textAlign: "left" },

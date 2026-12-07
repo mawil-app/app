@@ -1,5 +1,4 @@
 import { Alexandria_700Bold } from "@expo-google-fonts/alexandria/700Bold";
-import { Alexandria_800ExtraBold } from "@expo-google-fonts/alexandria/800ExtraBold";
 import { IBMPlexSansArabic_400Regular } from "@expo-google-fonts/ibm-plex-sans-arabic/400Regular";
 import { IBMPlexSansArabic_500Medium } from "@expo-google-fonts/ibm-plex-sans-arabic/500Medium";
 import { IBMPlexSansArabic_600SemiBold } from "@expo-google-fonts/ibm-plex-sans-arabic/600SemiBold";
@@ -26,7 +25,6 @@ export default function RootLayout() {
     IBMPlexSansArabic_600SemiBold,
     IBMPlexSansArabic_700Bold,
     Alexandria_700Bold,
-    Alexandria_800ExtraBold,
   });
 
   useEffect(() => {
@@ -38,14 +36,11 @@ export default function RootLayout() {
   return (
     <SafeAreaProvider>
       <View style={{ flex: 1, backgroundColor: colors.bg, direction: "rtl" }}>
-        <Stack
-          screenOptions={{
-            headerShown: false,
-            contentStyle: { backgroundColor: colors.bg },
-            animation: "slide_from_left",
-          }}
-        />
-        <StatusBar style="light" />
+        <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.bg }, animation: "slide_from_left" }}>
+          <Stack.Screen name="(tabs)" />
+          <Stack.Screen name="ask" options={{ animation: "slide_from_bottom" }} />
+        </Stack>
+        <StatusBar style="dark" />
       </View>
     </SafeAreaProvider>
   );
