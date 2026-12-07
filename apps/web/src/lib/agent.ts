@@ -3,6 +3,7 @@ import Anthropic from "@anthropic-ai/sdk";
 import { z } from "zod";
 import { legalScopes, placeLabel, sourceById, type AskAttachment, type AskEvent, type AskOptions, type AskTurn, type CitedArticle } from "@mawil/shared";
 import { articleLabel, getLawIndex, LAWS, type LawArticle } from "./laws";
+import { GAZETTE_CATEGORIES, gazetteDate, gazettePart, gazetteRef, getGazette, parseGazetteRef, searchGazette } from "./gazette";
 
 /** «اسأل موئل»: وكيل يبحث في نصوص الأنظمة ثم يجيب مستشهداً بالمواد */
 
@@ -18,17 +19,20 @@ const SYSTEM_PROMPT = `أنت «موئل»، مساعد قانوني متخصص 
 الأنظمة واللوائح المتاحة لك حالياً (الاسم ثم المعرّف بين معقوفين):
 ${LAW_LIST}
 
-لا تملك نصوص أنظمة أخرى غير هذه. إذا سُئلت عن نظام غير موجود فقل إنه لم يُضف إلى موئل بعد، وأجب مما يتصل به في الأنظمة المتاحة إن وُجد.
+وعندك كذلك أرشيف «جريدة أم القرى» (الجريدة الرسمية): الأوامر والمراسيم الملكية، وقرارات مجلس الوزراء، والأنظمة واللوائح الجديدة وتعديلاتها، والقرارات الوزارية وقرارات الهيئات، منذ 2021 ويُحدَّث تلقائياً. ابحث فيه بأداة search_gazette، واقرأ نص القرار بأداة read_gazette.
+
+لا تملك نصوص أنظمة أخرى غير هذه وغير ما في أرشيف أم القرى. إذا سُئلت عن نظام غير موجود فقل إنه لم يُضف إلى موئل بعد، وأجب مما يتصل به في الأنظمة المتاحة إن وُجد.
 
 طريقة العمل:
 - ابحث دائماً في النصوص بأداة search_laws قبل أن تجيب، ولو ظننت أنك تعرف الجواب. جرّب أكثر من صياغة للبحث إذا لم تكفِ النتائج الأولى (مرادفات، مصطلحات نظامية، الصياغة العامية بالفصحى).
 - إذا احتجت النص الكامل لمادة ظهرت مقتطعة، اقرأها بأداة read_articles.
+- ابحث في أم القرى (search_gazette) أيضاً إذا كان السؤال عن قرار أو تعديل أو تنظيم أو لائحة حديثة، أو عن نظام غير موجود في القائمة، أو إذا احتمل أن نصاً تعدّل. وإذا وجدت قراراً يعدّل مادة استشهدت بها فنبّه إلى التعديل.
 - ابنِ جوابك على النصوص التي قرأتها فقط. لا تذكر حكماً أو رقماً أو مدة أو نسبة غير موجودة في النصوص المسترجعة.
 - إن لم تجد في النصوص ما يجيب، فقل ذلك بوضوح، واذكر ما وجدته قريباً من السؤال إن وُجد.
 - بعض النصوص مستخرجة آلياً من ملفات مصورة (كتب الجمعية العلمية القضائية «قضاء») وقد يرد فيها خطأ إملائي أو كلمات مشوشة؛ وبعضها من البوابة القانونية لوزارة العدل وهو أدق. افهم المقصود، وانقل النص مصحَّحاً بصمت دون تغيير معناه. لا تذكر للمستخدم أبداً أن النص مستخرج آلياً أو أنك صحّحت فيه شيئاً، ولا تعلّق على مصدر الملفات.
 
 طريقة الاستشهاد:
-- بعد كل حكم تذكره ضع معرّف المادة التي يستند إليها بين قوسين مزدوجين، هكذا: [[labor-law-80]]. استخدم المعرّفات كما وردت في نتائج الأدوات حرفياً، ولا تخترع معرّفاً.
+- بعد كل حكم تذكره ضع معرّف المادة التي يستند إليها بين قوسين مزدوجين، هكذا: [[labor-law-80]]. ولقرارات أم القرى استخدم معرّف القرار هكذا: [[uqn-4002572]]، واذكر نوع القرار ورقمه وتاريخه في كلامك. استخدم المعرّفات كما وردت في نتائج الأدوات حرفياً، ولا تخترع معرّفاً.
 - فرّق بين مواد النظام ومواد اللائحة التنفيذية عند الشرح.
 
 أسلوب الجواب:
@@ -52,6 +56,16 @@ const searchInput = z.object({
 
 const readInput = z.object({
   ids: z.array(z.string()).min(1).max(10),
+});
+
+const gazetteSearchInput = z.object({
+  query: z.string().min(1),
+  category: z.string(),
+});
+
+const gazetteReadInput = z.object({
+  id: z.string(),
+  part: z.number().int().min(1),
 });
 
 const TOOLS: Anthropic.Beta.Messages.BetaTool[] = [
@@ -91,7 +105,49 @@ const TOOLS: Anthropic.Beta.Messages.BetaTool[] = [
       additionalProperties: false,
     },
   },
+  {
+    name: "search_gazette",
+    description:
+      "يبحث في أرشيف جريدة أم القرى (الجريدة الرسمية السعودية): الأوامر والمراسيم الملكية، وقرارات مجلس الوزراء، والأنظمة واللوائح المنشورة وتعديلاتها، والقرارات الوزارية وقرارات الهيئات. يعيد أقرب القرارات مع معرّفها ونوعها وتاريخها ومقتطف منها.",
+    strict: true,
+    input_schema: {
+      type: "object",
+      properties: {
+        query: { type: "string", description: "كلمات البحث، مثل: تعديل نظام العمل إجازة" },
+        category: {
+          type: "string",
+          description: `نوع القرار لتضييق البحث، أو "" للكل. الأنواع: ${GAZETTE_CATEGORIES.join("، ")}`,
+        },
+      },
+      required: ["query", "category"],
+      additionalProperties: false,
+    },
+  },
+  {
+    name: "read_gazette",
+    description:
+      "يعيد نص قرار من أم القرى بمعرّفه (مثل uqn-4002572). النصوص الطويلة (الأنظمة واللوائح الكاملة) مقسّمة أجزاء: ابدأ بالجزء 1، والنتيجة تذكر عدد الأجزاء.",
+    strict: true,
+    input_schema: {
+      type: "object",
+      properties: {
+        id: { type: "string", description: "معرّف القرار كما ظهر في نتائج search_gazette" },
+        part: { type: "integer", description: "رقم الجزء، يبدأ من 1" },
+      },
+      required: ["id", "part"],
+      additionalProperties: false,
+    },
+  },
 ];
+
+/** ما قرأه الوكيل من أم القرى، لعرضه عند الاستشهاد */
+interface GazetteSeen {
+  ref: string;
+  label: string;
+  title: string;
+  text: string;
+  url: string;
+}
 
 export type AgentEvent = AskEvent;
 export type ChatTurn = AskTurn;
@@ -107,6 +163,49 @@ function formatArticle(a: LawArticle, full: boolean): string {
     `المصدر: ${articleLabel(a)}${a.title ? ` — ${a.title}` : ""}`,
     a.section ? `الموضع: ${a.section}` : "",
     `النص: ${full ? a.text : snippet(a)}`,
+  ]
+    .filter(Boolean)
+    .join("\n");
+}
+
+async function runGazetteTool(name: string, rawInput: unknown, seenGazette: Map<string, GazetteSeen>): Promise<string> {
+  if (name === "search_gazette") {
+    const input = gazetteSearchInput.parse(rawInput);
+    const hits = await searchGazette(input.query, 8, input.category || null);
+    if (hits.length === 0) return "لا توجد نتائج في أم القرى. جرّب كلمات أخرى أو احذف تحديد النوع.";
+    return hits
+      .map((h) => {
+        const ref = gazetteRef(h.id);
+        const label = [h.category, h.subtitle].filter(Boolean).join(" — ");
+        if (!seenGazette.has(ref))
+          seenGazette.set(ref, { ref, label: `أم القرى: ${h.category ?? "قرار"}`, title: h.title, text: h.snippet, url: h.url });
+        return [`المعرّف: ${ref}`, `العنوان: ${h.title}`, label && `النوع والرقم: ${label}`, `تاريخ النشر: ${gazetteDate(h)}`, `مقتطف: ${h.snippet}`]
+          .filter(Boolean)
+          .join("\n");
+      })
+      .join("\n\n---\n\n");
+  }
+  const input = gazetteReadInput.parse(rawInput);
+  const id = parseGazetteRef(input.id);
+  const doc = id ? await getGazette(id) : null;
+  if (!doc) return `المعرّف ${input.id} غير موجود.`;
+  const { text, parts } = gazettePart(doc.body, input.part);
+  const ref = gazetteRef(doc.id);
+  const prev = seenGazette.get(ref);
+  seenGazette.set(ref, {
+    ref,
+    label: `أم القرى: ${doc.category ?? "قرار"}`,
+    title: doc.title,
+    text: prev && prev.text.length > 2000 ? prev.text : text.slice(0, 6000),
+    url: doc.url,
+  });
+  return [
+    `المعرّف: ${ref}`,
+    `العنوان: ${doc.title}`,
+    doc.subtitle && `النوع والرقم: ${doc.category ?? ""} — ${doc.subtitle}`,
+    `تاريخ النشر: ${gazetteDate(doc)}`,
+    `الجزء ${Math.min(input.part, parts)} من ${parts}`,
+    `النص:\n${text}`,
   ]
     .filter(Boolean)
     .join("\n");
@@ -143,6 +242,11 @@ function describeSearch(rawInput: unknown): string {
   const ids = parsed.data.laws.filter((id) => LAWS[id]);
   const where = ids.length === 0 ? "الأنظمة" : ids.length === 1 ? LAWS[ids[0]].titleAr : `${LAWS[ids[0]].titleAr} وغيره`;
   return `يبحث في ${where}: «${parsed.data.query}»`;
+}
+
+function describeGazetteSearch(rawInput: unknown): string {
+  const parsed = gazetteSearchInput.safeParse(rawInput);
+  return parsed.success ? `يبحث في جريدة أم القرى: «${parsed.data.query}»` : "يبحث في جريدة أم القرى…";
 }
 
 /** يشغّل الوكيل ويبث الأحداث (حالة البحث ثم الجواب) */
@@ -186,6 +290,7 @@ export async function* askMawil(
 ): AsyncGenerator<AgentEvent> {
   const client = new Anthropic();
   const seen = new Map<string, LawArticle>();
+  const seenGazette = new Map<string, GazetteSeen>();
 
   const messages: Anthropic.Beta.Messages.BetaMessageParam[] = history.map((t, i) =>
     attachment && i === 0 && t.role === "user"
@@ -232,6 +337,19 @@ export async function* askMawil(
         .join("\n")
         .trim();
       const citedIds = [...new Set([...text.matchAll(/\[\[([a-z0-9-]+)\]\]/g)].map((m) => m[1]))];
+      const gazetteCited: CitedArticle[] = citedIds
+        .map((id) => seenGazette.get(id))
+        .filter((g): g is GazetteSeen => Boolean(g))
+        .map((g) => ({
+          id: g.ref,
+          label: g.label,
+          title: g.title,
+          text: g.text,
+          page: 0,
+          sourceAr: "جريدة أم القرى",
+          sourceUrl: g.url,
+          href: `/library/sa/gazette/${g.ref.slice(4)}`,
+        }));
       const index = getLawIndex();
       const articles: CitedArticle[] = citedIds
         .map((id) => seen.get(id) ?? index.get(id))
@@ -250,7 +368,7 @@ export async function* askMawil(
             amended: a.amended,
           };
         });
-      yield { type: "answer", text, articles };
+      yield { type: "answer", text, articles: [...articles, ...gazetteCited] };
       return;
     }
 
@@ -258,8 +376,13 @@ export async function* askMawil(
     for (const tool of toolUses) {
       if (tool.name === "search_laws") yield { type: "status", text: describeSearch(tool.input) };
       if (tool.name === "read_articles") yield { type: "status", text: "يقرأ نصوص المواد…" };
+      if (tool.name === "search_gazette") yield { type: "status", text: describeGazetteSearch(tool.input) };
+      if (tool.name === "read_gazette") yield { type: "status", text: "يقرأ قرار أم القرى…" };
       try {
-        results.push({ type: "tool_result", tool_use_id: tool.id, content: runTool(tool.name, tool.input, seen) });
+        const content = tool.name.endsWith("_gazette")
+          ? await runGazetteTool(tool.name, tool.input, seenGazette)
+          : runTool(tool.name, tool.input, seen);
+        results.push({ type: "tool_result", tool_use_id: tool.id, content });
       } catch (err) {
         results.push({
           type: "tool_result",

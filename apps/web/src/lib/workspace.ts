@@ -70,7 +70,7 @@ export function articleItem(a: CitedArticle) {
     ref_id: a.id,
     title: a.label,
     body: a.text,
-    meta: { title: a.title, lawId: a.lawId, sourceAr: a.sourceAr, sourceUrl: a.sourceUrl, page: a.page },
+    meta: { title: a.title, lawId: a.lawId, sourceAr: a.sourceAr, sourceUrl: a.sourceUrl, page: a.page, href: a.href },
   };
 }
 

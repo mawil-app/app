@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { brand, countries, countryBySlug, librarySections } from "@mawil/shared";
+import LibraryTabs from "@/components/LibraryTabs";
 import Flag from "@/components/Flag";
 import LawList from "@/components/LawList";
 import SiteFooter from "@/components/SiteFooter";
@@ -42,19 +43,7 @@ export default async function LibraryPage({ params }: PageProps<"/library/[count
           </div>
         </div>
 
-        <div className="mt-6 flex flex-wrap gap-2">
-          {librarySections.map((s, i) => (
-            <span
-              key={s.id}
-              className={`rounded-xl px-4 py-2 text-sm font-medium ${
-                i === 0 && c.libraryReady ? "bg-brand text-ivory" : "bg-ivory text-ink-dim"
-              }`}
-            >
-              {s.titleAr}
-              {(i > 0 || !c.libraryReady) && " · قريباً"}
-            </span>
-          ))}
-        </div>
+        <LibraryTabs country={c.slug} ready={c.libraryReady} active="laws" />
 
         <div className="mt-8">
           {c.libraryReady ? (

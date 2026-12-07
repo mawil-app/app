@@ -10,6 +10,7 @@ import {
   cities,
   countries,
   librarySections,
+  librarySectionHref,
   serviceFields,
   serviceModes,
   services,
@@ -138,7 +139,8 @@ function LibraryPanel() {
       <div key={country} className="mt-6 grid gap-3 sm:grid-cols-2">
         {librarySections.map((s, i) => {
           const Icon = sectionIcons[s.id];
-          const ready = current.libraryReady && s.id === "laws";
+          const href = librarySectionHref(country, s.id, current.libraryReady);
+          const ready = Boolean(href);
           const inner = (
             <>
               <IconTile icon={Icon} tone={ready ? "soft" : "muted"} />
@@ -156,7 +158,7 @@ function LibraryPanel() {
           return ready ? (
             <Link
               key={s.id}
-              href={`/library/${country}`}
+              href={href!}
               style={{ animationDelay: `${i * 50}ms` }}
               className={`${cls} border-ink/8 hover:-translate-y-0.5 hover:border-brand/30 hover:shadow-[0_16px_30px_-24px_rgba(30,38,72,0.5)]`}
             >

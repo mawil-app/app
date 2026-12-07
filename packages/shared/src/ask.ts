@@ -13,6 +13,8 @@ export interface CitedArticle {
   /** رابط المصدر الرسمي إن وُجد */
   sourceUrl?: string;
   amended?: boolean;
+  /** رابط داخلي لفتح النص في موئل (لغير مواد الأنظمة، مثل قرارات أم القرى) */
+  href?: string;
 }
 
 export type AskEvent =

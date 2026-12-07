@@ -550,12 +550,13 @@ function ArticleSheet({ article, onClose }: { article: CitedArticle; onClose: ()
         <div className="mt-6 rounded-xl bg-ivory px-4 py-3 text-xs leading-6 text-ink-soft">
           <span className="font-semibold text-ink">المصدر: </span>
           {article.sourceAr ?? "البوابة القانونية لوزارة العدل"} · يُرجع إلى المصدر الرسمي عند الاعتماد.
+          {article.href && " النص المعروض هنا هو الجزء الذي قرأه موئل، والنص الكامل في المكتبة."}
         </div>
         <div className="mt-4 flex flex-wrap gap-2 text-sm">
           <SaveButton item={{ ...articleItem(article), ref_id: article.id }} label="احفظ المادة" savedLabel="محفوظة" className="border border-ink/10 !text-sm" />
-          {article.lawId && (
+          {(article.href || article.lawId) && (
             <Link
-              href={`/library/sa/${article.lawId}#${article.id}`}
+              href={article.href ?? `/library/sa/${article.lawId}#${article.id}`}
               className="flex items-center gap-1.5 rounded-lg border border-ink/10 px-3 py-1.5 text-ink-soft transition hover:text-ink"
             >
               <IconLaws className="size-4" />

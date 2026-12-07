@@ -43,10 +43,18 @@ export type LibrarySection = "laws" | "circulars" | "rulings" | "research";
 /** أقسام المكتبة لكل دولة */
 export const librarySections: readonly { id: LibrarySection; titleAr: string; descriptionAr: string }[] = [
   { id: "laws", titleAr: "الأنظمة والتشريعات", descriptionAr: "الأنظمة واللوائح التنفيذية مادةً مادة." },
-  { id: "circulars", titleAr: "التعاميم", descriptionAr: "التعاميم والقرارات الصادرة من الجهات." },
+  { id: "circulars", titleAr: "القرارات والتعاميم", descriptionAr: "الأوامر والمراسيم والقرارات واللوائح المنشورة في الجريدة الرسمية." },
   { id: "rulings", titleAr: "الأحكام والمبادئ", descriptionAr: "الأحكام القضائية والمبادئ المستقرة." },
   { id: "research", titleAr: "الأبحاث والدراسات", descriptionAr: "أبحاث ودراسات قانونية محكّمة." },
 ];
+
+/** رابط قسم المكتبة إن كان متاحاً لهذه الدولة، وإلا null */
+export function librarySectionHref(country: string, section: LibrarySection, libraryReady: boolean): string | null {
+  if (!libraryReady) return null;
+  if (section === "laws") return `/library/${country}`;
+  if (section === "circulars" && country === "sa") return `/library/${country}/gazette`;
+  return null;
+}
 
 /** طريقتا الوصول إلى الخدمة بعد اختيارها */
 export const serviceModes = [

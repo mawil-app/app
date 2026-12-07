@@ -232,7 +232,7 @@ export default function LawReader({
             if (c.lawId === lawId) {
               setActive(c.id);
               document.getElementById(c.id)?.scrollIntoView({ behavior: "smooth", block: "center" });
-            } else window.location.href = `/library/sa/${c.lawId}#${c.id}`;
+            } else window.location.href = c.href ?? `/library/sa/${c.lawId}#${c.id}`;
           }}
         />
       )}

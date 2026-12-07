@@ -363,7 +363,8 @@ const inputCls = "w-full rounded-xl border border-ink/10 bg-bg px-4 py-3 text-in
 function ItemBody({ item, onEdit }: { item: SavedItem; onEdit: () => void }) {
   const meta = item.meta as { lawId?: string; sourceAr?: string; path?: string; size?: number; href?: string; providerId?: string };
   const href =
-    item.kind === "article" && meta.lawId ? `/library/sa/${meta.lawId}#${item.ref_id}`
+    item.kind === "article" && meta.href ? meta.href
+    : item.kind === "article" && meta.lawId ? `/library/sa/${meta.lawId}#${item.ref_id}`
     : item.kind === "law" ? `/library/sa/${item.ref_id}`
     : item.kind === "provider" ? `/specialists/${item.ref_id}`
     : null;
