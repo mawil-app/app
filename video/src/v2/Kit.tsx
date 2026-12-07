@@ -248,9 +248,9 @@ export function Label3D({
               transform: `translateZ(${-i * step}px)`,
               ...(front
                 ? light
-                  ? { color: "#C3BAD8" }
+                  ? { backgroundImage: "linear-gradient(135deg, #C3BAD8 0%, #A397BF 100%)", WebkitBackgroundClip: "text", backgroundClip: "text", color: "transparent" }
                   : {
-                      backgroundImage: `linear-gradient(135deg, ${C.brandHi} 0%, ${C.brand} 50%, ${C.brandLo} 100%)`,
+                      backgroundImage: "linear-gradient(135deg, #3E5088 0%, #2A3A6C 100%)",
                       WebkitBackgroundClip: "text",
                       backgroundClip: "text",
                       color: "transparent",

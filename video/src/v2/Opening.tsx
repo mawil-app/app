@@ -12,14 +12,16 @@ import { Meem3D, Stage } from "../World";
  */
 const MAP: [number, number][] = [
   [0, 0],
-  [296, 195],
-  [372, 300],
-  [452, 420],
-  [496, 700],
-  [566, 860],
-  [616, 990],
+  [470, 172],
+  [560, 200],
+  [660, 262],
+  [740, 430],
+  [850, 560],
+  [960, 700],
+  [1020, 860],
+  [1090, 990],
 ];
-export const OPEN_DUR = 616;
+export const OPEN_DUR = 1090;
 
 // استيفاء تكعيبي رتيب (Fritsch–Carlson)
 const slopes = (() => {
@@ -59,13 +61,19 @@ export function remap(t: number): number {
 }
 
 /** الأسئلة: صوت الفيديو مكتوباً بخط كبير */
-export const QUESTIONS: { from: number; to: number; text: string; em: string[]; hi: string[] }[] = [
-  { from: 12, to: 70, text: "تبحث عن نظام في السعودية؟", em: ["السعودية؟"], hi: ["sa"] },
-  { from: 76, to: 134, text: "تحتاج إلى محامٍ في الإمارات؟", em: ["الإمارات؟"], hi: ["ae"] },
-  { from: 140, to: 198, text: "ترغب في تأسيس منشأة في الكويت؟", em: ["الكويت؟"], hi: ["kw"] },
-  { from: 204, to: 268, text: "أو تحتاج إلى فهم تشريع في دولة خليجية أخرى؟", em: ["دولة", "خليجية", "أخرى؟"], hi: ["qa", "bh", "om"] },
-  { from: 278, to: 360, text: "لماذا تقطع المسافات، حين يمكنك اختصارها؟", em: ["اختصارها؟"], hi: [] },
-  { from: 372, to: 476, text: "ست دول، ومعرفة وخدمات قانونية، ومَوْئِل واحد.", em: ["ومَوْئِل", "واحد."], hi: [] },
+export const QUESTIONS: { from: number; to: number; text: string; em: string[]; hi: string[]; narr?: boolean }[] = [
+  { from: 12, to: 74, text: "تبحث عن نظام أو لائحة في السعودية؟", em: ["السعودية؟"], hi: ["sa"] },
+  { from: 88, to: 148, text: "تحتاج إلى محامٍ في الإمارات؟", em: ["الإمارات؟"], hi: ["ae"] },
+  { from: 162, to: 224, text: "تريد تأسيس منشأتك في الكويت؟", em: ["الكويت؟"], hi: ["kw"] },
+  { from: 238, to: 300, text: "تريد أن تفهم ما يقوله النظام عن حقوقك؟", em: ["حقوقك؟"], hi: [] },
+  { from: 314, to: 380, text: "منشأتك تحتاج إلى ترجمة قانونية لعقد في البحرين؟", em: ["البحرين؟"], hi: ["bh"] },
+  { from: 394, to: 462, text: "أو إلى محكّم في نزاع تجاري في عُمان؟", em: ["عُمان؟"], hi: ["om"] },
+  // فكرة موئل
+  { from: 480, to: 556, text: "ست دول، وأنظمة متعددة،", em: ["ست", "دول،"], hi: ["sa", "ae", "kw", "qa", "bh", "om"], narr: true },
+  { from: 566, to: 648, text: "واحتياجات قانونية تتجاوز الحدود.", em: ["تتجاوز", "الحدود."], hi: [], narr: true },
+  { from: 662, to: 730, text: "من هنا جاء مَوْئِل،", em: ["مَوْئِل،"], hi: [], narr: true },
+  { from: 742, to: 846, text: "ليجمع المعرفة والخدمات القانونية لدول الخليج في وجهة واحدة،", em: ["المعرفة", "والخدمات", "وجهة", "واحدة،"], hi: [], narr: true },
+  { from: 858, to: 976, text: "ويختصر المسافات بينك وبين ما تبحث عنه، ومن تستعين به.", em: ["ويختصر", "المسافات"], hi: [], narr: true },
 ];
 
 function Questions({ t }: { t: number }) {
@@ -73,14 +81,13 @@ function Questions({ t }: { t: number }) {
   if (!q) return null;
   const words = q.text.split(" ");
   const exit = prog(t, q.to, q.to + 10, E.in);
-  const big = q === QUESTIONS[5] || q === QUESTIONS[4];
   return (
     <div
       style={{
         position: "absolute",
-        left: 100,
-        right: 100,
-        top: 74,
+        left: 220,
+        right: 220,
+        top: 64,
         display: "flex",
         flexWrap: "wrap",
         justifyContent: "center",
@@ -88,7 +95,7 @@ function Questions({ t }: { t: number }) {
         gap: "0 14px",
         fontFamily: FONT_AR,
         fontWeight: 700,
-        fontSize: big ? 54 : 58,
+        fontSize: q.narr ? 44 : 46,
         lineHeight: 1.35,
         color: C.ink,
         perspective: 900,
@@ -99,7 +106,7 @@ function Questions({ t }: { t: number }) {
       }}
     >
       {words.map((w, i) => {
-        const tt = clamp((t - q.from - i * 4) / 12);
+        const tt = clamp((t - q.from - i * 3) / 12);
         const e = E.out(tt);
         const em = q.em.includes(w);
         return (
@@ -130,7 +137,7 @@ export function Opening({ t }: { t: number }) {
   for (const q of QUESTIONS)
     for (const id of q.hi) hi[id] = Math.max(hi[id] ?? 0, prog(t, q.from, q.from + 10, E.out) * (1 - prog(t, q.to, q.to + 12)));
   // الدخول في عتمة الحرف
-  const dark = prog(t, 580, 616, E.in);
+  const dark = prog(t, OPEN_DUR - 36, OPEN_DUR, E.in);
   return (
     <>
       <Stage cam={cam} bg={BG}>

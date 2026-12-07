@@ -8,7 +8,7 @@ import { BG, Captions, Hot, Label3D, Panel, Pop, bx, type Line } from "./Kit";
 
 /* استعن: الطريقان ينطويان ← الخدمات في الإمارات ← المحاماة ← ابحث عن مختص | اطلب خدمة ← الملف المهني ← المسافة تُطوى */
 
-export const ASSIST_DUR = 410;
+export const ASSIST_DUR = 630;
 
 const LX = 330; // موضع الطريق بعد الطي
 const gSvc: PanelGeo = { src: "home-svc", crop: [90, 50, 940, 270], k: 2.6, X: -LX, Z: -200 };
@@ -22,6 +22,10 @@ const find = floorPart(gModes, "find");
 const midModes = onFloor(gModes, 555, 500);
 const sendB = onWall(gProf, 1020, 309);
 const chatB = onWall(gProf, 838, 309);
+const gReq: PanelGeo = { src: "req", crop: [360, 130, 720, 570], k: 2.2, X: -LX, Z: -1150 };
+const reqSend = onWall(gReq, ...(((b) => [b[0] + b[2] / 2, b[1] + b[3] / 2])(bx("req", "send")) as [number, number]));
+const DZ = -1300;
+const FILTERS = [800, 200, 230, 280];
 
 export const assistMotion = makeMotion({
   dur: ASSIST_DUR,
@@ -33,50 +37,65 @@ export const assistMotion = makeMotion({
     [54, LX, 320],
     [68, -LX, 320, E.soft],
     [86, -LX, 320],
-    [108, ae.x, ae.z, E.soft],
-    [150, ae.x, ae.z],
-    [164, lawyer.x, lawyer.z, E.soft],
-    [176, lawyer.x, lawyer.z],
-    [196, midModes.x, midModes.z - 70, E.soft],
-    [236, midModes.x, midModes.z - 70],
-    [250, find.x, find.z, E.soft],
-    [262, find.x, find.z],
-    [304, sendB.x + 60, gProf.Z + 160, E.soft],
-    [306, sendB.x + 60, gProf.Z + 160],
-    [318, sendB.x, gProf.Z + 70, E.soft],
-    [322, sendB.x, gProf.Z + 70],
-    [334, chatB.x, gProf.Z + 70, E.soft],
-    [410, chatB.x, gProf.Z + 70],
+    [208, ae.x, ae.z, E.soft],
+    [250, ae.x, ae.z],
+    [264, lawyer.x, lawyer.z, E.soft],
+    [276, lawyer.x, lawyer.z],
+    [296, midModes.x, midModes.z - 70, E.soft],
+    [336, midModes.x, midModes.z - 70],
+    [350, find.x, find.z, E.soft],
+    [362, find.x, find.z],
+    [440, find.x, find.z],
+    [454, sendB.x + 60, gProf.Z + 160, E.soft],
+    [456, sendB.x + 60, gProf.Z + 160],
+    [468, sendB.x, gProf.Z + 70, E.soft],
+    [472, sendB.x, gProf.Z + 70],
+    [484, chatB.x, gProf.Z + 70, E.soft],
+    [504, chatB.x, gProf.Z + 70],
+    [522, reqSend.x + 80, gReq.Z + 170, E.soft],
+    [526, reqSend.x + 80, gReq.Z + 170],
+    [540, reqSend.x, gReq.Z + 70, E.soft],
+    [562, reqSend.x, gReq.Z + 70],
+    [580, 1450, DZ + 60, E.soft],
+    [590, 1450, DZ + 60],
+    [618, 420, DZ + 60, E.io],
+    [630, 420, DZ + 60],
   ],
   jumps: [
     { f: 54, d: 14, h: 260 },
     { f: 86, d: 22, h: 380 },
-    { f: 150, d: 14, h: 140 },
-    { f: 236, d: 14, h: 120 },
-    { f: 306, d: 12, h: 230 },
-    { f: 322, d: 12, h: 230 },
+    { f: 250, d: 14, h: 140 },
+    { f: 336, d: 14, h: 120 },
+    { f: 456, d: 12, h: 230 },
+    { f: 472, d: 12, h: 230 },
+    { f: 526, d: 14, h: 240 },
+    { f: 562, d: 18, h: 320 },
   ],
-  turn: K([0, 180], [40, 210, E.io], [70, 210], [90, 160, E.io], [150, 160], [170, 0, E.io], [236, 0], [262, 0], [278, 180, E.io], [410, 180]),
+  turn: K([0, 180], [40, 210, E.io], [70, 210], [90, 160, E.io], [250, 160], [270, 0, E.io], [336, 0], [362, 0], [378, 180, E.io], [562, 180], [576, 0, E.io], [588, 0], [596, 90, E.io], [630, 90]),
 });
 
 const CAM = {
-  fx: K([0, 0], [270, -LX], [340, -LX], [370, 0, E.io]),
-  fy: K([0, -260], [60, -200], [80, -120, E.io], [240, -120], [272, -520, E.io], [292, -500], [306, -380, E.io], [336, -380], [370, -420, E.io]),
-  fz: K([0, -1000], [60, -700], [270, gProf.Z], [340, gProf.Z], [370, -1300, E.io]),
-  pitch: K([0, 26], [56, 34, E.io], [84, 50, E.io], [150, 54], [180, 46, E.io], [236, 52], [272, 4, E.io], [336, 6], [370, 16, E.io]),
-  yaw: K([0, 0], [60, 0], [100, -8, E.io], [150, 6, E.io], [236, -6, E.io], [272, 0, E.io], [336, -8, E.io], [410, 0, E.io]),
-  dist: K([0, 3500], [56, 2600, E.io], [84, 2100, E.io], [108, 1700, E.io], [150, 2300, E.io], [176, 1900], [200, 1500, E.io], [236, 1500], [272, 2500, E.io], [292, 2300], [306, 1450, E.io], [336, 1500], [370, 2300, E.io], [410, 2200]),
-  follow: K([0, 0], [50, 0.3, E.io], [60, 0.4], [90, 0.9, E.io], [250, 0.9], [272, 0, E.io]),
-  lead: K([0, -700], [90, -300], [180, 40], [200, 260, E.io], [236, 260], [250, 0, E.io]),
+  fx: K([0, 0], [370, -LX], [560, -LX], [590, 0, E.io]),
+  fy: K([0, -260], [60, -200], [80, -120, E.io], [340, -120], [372, -520, E.io], [442, -500], [456, -380, E.io], [500, -380], [514, -500, E.io], [534, -420, E.io], [560, -420], [590, -420, E.io]),
+  fz: K([0, -1000], [60, -700], [370, gProf.Z], [560, gProf.Z], [590, DZ, E.io]),
+  pitch: K([0, 26], [56, 34, E.io], [84, 50, E.io], [250, 54], [280, 46, E.io], [336, 52], [372, 4, E.io], [500, 6], [560, 6], [590, 16, E.io]),
+  yaw: K([0, 0], [60, 0], [200, -8, E.io], [250, 6, E.io], [336, -6, E.io], [372, 0, E.io], [486, -8, E.io], [514, 4, E.io], [560, 0], [630, 0, E.io]),
+  dist: K([0, 3500], [56, 2600, E.io], [84, 2100, E.io], [208, 1700, E.io], [250, 2300, E.io], [276, 1900], [300, 1500, E.io], [336, 1500], [372, 2500, E.io], [442, 2300], [456, 1450, E.io], [500, 1500], [516, 2200, E.io], [536, 1600, E.io], [560, 1600], [590, 2400, E.io], [630, 2300]),
+  follow: K([0, 0], [50, 0.3, E.io], [60, 0.4], [90, 0.9, E.io], [350, 0.9], [372, 0, E.io]),
+  lead: K([0, -700], [90, -300], [280, 40], [300, 260, E.io], [336, 260], [350, 0, E.io]),
   side: K([0, 0]),
 };
 
 export const ASSIST_LINES: Line[] = [
-  { from: 2, to: 76, text: "وحين تحتاج إلى من يُعينك: استعن.", term: ["استعن"] },
-  { from: 96, to: 166, text: "محاماة واستشارات، وترجمة قانونية، وتحكيم، وتأسيس شركات.", em: ["محاماة"], rate: 3 },
-  { from: 182, to: 246, text: "ابحث عن مختص وتختار بنفسك، أو اطلب خدمة وتستقبل العروض.", term: ["ابحث", "عن", "مختص", "اطلب", "خدمة"], rate: 3 },
-  { from: 262, to: 336, text: "تصفّح ملفه المهني، وتواصل معه داخل موئل، أو أرسل له طلباً مباشراً.", em: ["تواصل", "معه", "طلباً", "مباشراً."], rate: 3 },
-  { from: 344, to: 410, text: "مختص في دولة خليجية أخرى، أقرب إليك، فرداً كنت أو منشأة.", em: ["أقرب", "فرداً", "منشأة."] },
+  { from: 2, to: 76, text: "وحين تحتاج إلى من تستعين بخبرته، استعن مع مَوْئِل.", term: ["استعن"] },
+  { from: 84, to: 142, text: "أينما كنت في الخليج، تصل إلى المختصين والخدمات القانونية،", em: ["الخليج،", "المختصين"] },
+  { from: 148, to: 192, text: "دون أن تكون المسافات عائقاً.", em: ["المسافات"] },
+  { from: 198, to: 266, text: "محاماة واستشارات، وترجمة قانونية، وتحكيم، وتأسيس شركات.", em: ["محاماة"], rate: 3 },
+  { from: 280, to: 350, text: "ابحث عن مختص وتختار بنفسك، أو اطلب خدمة وتستقبل العروض.", term: ["ابحث", "عن", "مختص", "اطلب", "خدمة"], rate: 3 },
+  { from: 364, to: 438, text: "اختر الدولة والتخصص، وتصفّح الملفات المهنية للمختصين.", em: ["الدولة", "والتخصص،"] },
+  { from: 446, to: 504, text: "تعرّف على المختص من ملفه، وتواصل معه، أو أرسل له طلباً.", em: ["وتواصل", "طلباً."], rate: 3 },
+  { from: 510, to: 562, text: "أو اطلب خدمة: تصف حاجتك، وتستقبل عروض المختصين.", term: ["اطلب", "خدمة:"] },
+  { from: 568, to: 630, text: "مختص في دولة خليجية أخرى، أقرب إليك، فرداً كنت أو منشأة.", em: ["أقرب", "فرداً", "منشأة."] },
 ];
 
 export const ASSIST_SFX = [
@@ -85,19 +104,25 @@ export const ASSIST_SFX = [
   { f: 54, s: "crouch", v: 0.35 },
   { f: 68, s: "land", v: 0.6 },
   { f: 80, s: "rise", v: 0.45 },
-  { f: 108, s: "pop", v: 0.6, r: 1.1 },
-  ...[0, 1, 2, 3].map((i) => ({ f: 116 + i * 9, s: "pop", v: 0.35, r: 0.85 + i * 0.1 })),
-  { f: 164, s: "pop", v: 0.6, r: 1.2 },
-  { f: 172, s: "rise", v: 0.45 },
-  { f: 200, s: "tick", v: 0.4 },
-  { f: 214, s: "tick", v: 0.4, r: 1.15 },
-  { f: 250, s: "pop", v: 0.6, r: 1.25 },
-  { f: 262, s: "rise", v: 0.5 },
-  { f: 282, s: "whip", v: 0.45 },
-  { f: 312, s: "pop", v: 0.6, r: 1.1 },
-  { f: 328, s: "pop", v: 0.55, r: 1.25 },
-  { f: 352, s: "fold", v: 0.75 },
-  { f: 392, s: "chime", v: 0.55 },
+  { f: 208, s: "pop", v: 0.6, r: 1.1 },
+  ...[0, 1, 2, 3].map((i) => ({ f: 216 + i * 9, s: "pop", v: 0.35, r: 0.85 + i * 0.1 })),
+  { f: 264, s: "pop", v: 0.6, r: 1.2 },
+  { f: 272, s: "rise", v: 0.45 },
+  { f: 300, s: "tick", v: 0.4 },
+  { f: 314, s: "tick", v: 0.4, r: 1.15 },
+  { f: 350, s: "pop", v: 0.6, r: 1.25 },
+  { f: 362, s: "rise", v: 0.5 },
+  { f: 382, s: "whip", v: 0.45 },
+  { f: 462, s: "pop", v: 0.6, r: 1.1 },
+  { f: 478, s: "pop", v: 0.55, r: 1.25 },
+  { f: 110, s: "pop", v: 0.4, r: 1.0 },
+  { f: 122, s: "pop", v: 0.4, r: 1.1 },
+  { f: 380, s: "tick", v: 0.35 },
+  { f: 392, s: "tick", v: 0.35, r: 1.1 },
+  { f: 512, s: "rise", v: 0.5 },
+  { f: 540, s: "send", v: 0.6 },
+  { f: 590, s: "fold", v: 0.75 },
+  { f: 622, s: "chime", v: 0.55 },
 ];
 
 const TILE_KEYS = ["lawyer", "trans", "arb", "form"];
@@ -108,13 +133,14 @@ export function Assist({ t }: { t: number }) {
   // الطريقان يتقاربان: المسافة بينهما تُطوى
   const fold = prog(t, 10, 50, E.io);
   const gapX = lerp(1500, LX, fold);
-  const lanesOut = 1 - prog(t, 76, 96);
-  const svcIn = prog(t, 70, 92, E.out) * (1 - prog(t, 262, 282));
-  const modesIn = prog(t, 168, 190, E.out) * (1 - prog(t, 262, 282));
-  const findIn = prog(t, 256, 274, E.out) * (1 - prog(t, 288, 298));
-  const profIn = prog(t, 292, 306, E.out) * (1 - prog(t, 338, 356));
-  const dist = prog(t, 344, 360, E.out);
-  const close = prog(t, 352, 392, E.io);
+  const lanesOut = 1 - prog(t, 76, 100);
+  const svcIn = prog(t, 70, 92, E.out) * (1 - prog(t, 362, 382));
+  const modesIn = prog(t, 268, 290, E.out) * (1 - prog(t, 362, 382));
+  const findIn = prog(t, 356, 374, E.out) * (1 - prog(t, 438, 448));
+  const profIn = prog(t, 442, 456, E.out) * (1 - prog(t, 500, 512));
+  const reqIn = prog(t, 506, 520, E.out) * (1 - prog(t, 566, 578));
+  const dist = prog(t, 572, 588, E.out);
+  const close = prog(t, 590, 618, E.io);
   return (
     <>
       <Stage cam={cam} bg={BG}>
@@ -131,32 +157,39 @@ export function Assist({ t }: { t: number }) {
                   opacity: lanesOut,
                   background: "linear-gradient(to top, rgba(233,232,242,1), rgba(233,232,242,.9) 70%, rgba(233,232,242,0))",
                   borderRadius: 40,
-                  boxShadow: `inset 0 0 0 6px rgba(52,71,127,${s < 0 ? 0.25 + 0.5 * prog(t, 40, 66) : 0.3})`,
+                  boxShadow: `inset 0 0 0 6px rgba(${s > 0 ? "62,80,136" : "163,151,191"},${s < 0 ? 0.35 + 0.5 * prog(t, 40, 66) : 0.35})`,
                 }}
               />
-              <Label3D text={s > 0 ? PATH1.title : PATH2.title} x={s * gapX} z={-1500} size={150} rise={s > 0 ? lanesOut * (1 - prog(t, 30, 46)) : lanesOut} />
+              <Label3D text={s > 0 ? PATH1.title : PATH2.title} x={s * gapX} z={-1500} size={150} rise={s > 0 ? lanesOut * (1 - prog(t, 30, 46)) : lanesOut} light={s < 0} />
             </React.Fragment>
           ))}
         {lanesOut > 0 && <FoldStrip x0={-gapX + 280} x1={Math.max(-gapX + 281, gapX - 280)} z={-900} full={3000 - 560} depth={2600} panels={12} alpha={lanesOut * (1 - fold * 0.2)} />}
         <Panel g={gSvc} hinge={90} opacity={svcIn} lift={lerp(-120, 0, svcIn)}>
-          <Pop g={gSvc} b={bx("home-svc", "ae")} lift={lerp(0, 40, prog(t, 104, 112, E.back)) * (1 - prog(t, 150, 160))} glow={prog(t, 104, 112) * (1 - prog(t, 150, 160))} r={20} />
+          <Pop g={gSvc} b={bx("home-svc", "kw")} lift={lerp(0, 34, pulse(t, 106, 140))} glow={pulse(t, 104, 142)} r={20} />
+          <Pop g={gSvc} b={bx("home-svc", "ae")} lift={lerp(0, 40, prog(t, 204, 212, E.back)) * (1 - prog(t, 250, 260))} glow={prog(t, 204, 212) * (1 - prog(t, 250, 260))} r={20} />
           {TILE_KEYS.map((k, i) => {
-            const w = pulse(t, 112 + i * 9, 140 + i * 9);
-            const pick = k === "lawyer" ? prog(t, 160, 168, E.back) * (1 - prog(t, 250, 262)) : 0;
+            const w = pulse(t, 212 + i * 9, 240 + i * 9);
+            const pick = k === "lawyer" ? prog(t, 260, 268, E.back) * (1 - prog(t, 350, 362)) : 0;
             return <Pop key={k} g={gSvc} b={bx("home-svc", k)} lift={lerp(0, 70, Math.max(w, pick))} glow={Math.max(w * 0.6, pick)} r={18} />;
           })}
         </Panel>
         <Panel g={gModes} hinge={90} opacity={modesIn} lift={lerp(-120, 0, modesIn)}>
-          <Pop g={gModes} b={bx("home-modes", "find")} lift={lerp(0, 60, prog(t, 196, 206, E.back))} glow={prog(t, 196, 206) * (1 - prog(t, 214, 222)) + prog(t, 246, 252)} r={20} />
-          <Pop g={gModes} b={bx("home-modes", "req")} lift={lerp(0, 60, prog(t, 212, 222, E.back)) * (1 - prog(t, 244, 252))} glow={prog(t, 212, 222) * (1 - prog(t, 236, 244))} r={20} />
+          <Pop g={gModes} b={bx("home-modes", "find")} lift={lerp(0, 60, prog(t, 296, 306, E.back))} glow={prog(t, 296, 306) * (1 - prog(t, 314, 322)) + prog(t, 346, 352)} r={20} />
+          <Pop g={gModes} b={bx("home-modes", "req")} lift={lerp(0, 60, prog(t, 312, 322, E.back)) * (1 - prog(t, 344, 352))} glow={prog(t, 312, 322) * (1 - prog(t, 336, 344))} r={20} />
         </Panel>
         <Panel g={gFind} hinge={lerp(90, 0, findIn)} opacity={findIn}>
-          <Hot g={gFind} b={bx("find", "card1")} on={prog(t, 274, 282)} r={18} />
+          <Hot g={gFind} b={bx("find", "toggle")} on={prog(t, 380, 388) * (1 - prog(t, 404, 410))} r={14} />
+          <Hot g={gFind} b={FILTERS} on={prog(t, 388, 396) * (1 - prog(t, 412, 418))} r={14} />
+          <Hot g={gFind} b={bx("find", "card1")} on={prog(t, 414, 422)} r={18} />
         </Panel>
         <Panel g={gProf} hinge={lerp(90, 0, profIn)} opacity={profIn}>
-          <Pop g={gProf} b={bx("prof", "send")} lift={lerp(0, 50, pulse(t, 310, 330))} glow={prog(t, 304, 312)} r={12} />
-          <Pop g={gProf} b={bx("prof", "chat")} lift={lerp(0, 50, pulse(t, 326, 346))} glow={prog(t, 322, 330)} r={12} />
-          <Hot g={gProf} b={bx("prof", "save")} on={prog(t, 330, 338)} r={12} />
+          <Pop g={gProf} b={bx("prof", "send")} lift={lerp(0, 50, pulse(t, 460, 480))} glow={prog(t, 454, 462)} r={12} />
+          <Pop g={gProf} b={bx("prof", "chat")} lift={lerp(0, 50, pulse(t, 476, 496))} glow={prog(t, 472, 480)} r={12} />
+          <Hot g={gProf} b={bx("prof", "save")} on={prog(t, 484, 492)} r={12} />
+        </Panel>
+        <Panel g={gReq} hinge={lerp(90, 0, reqIn)} opacity={reqIn}>
+          <Hot g={gReq} b={[384, 250, 672, 150]} on={prog(t, 518, 526) * (1 - prog(t, 536, 540))} r={14} />
+          <Pop g={gReq} b={bx("req", "send")} lift={lerp(0, 50, pulse(t, 540, 560))} glow={prog(t, 532, 542)} r={12} />
         </Panel>
         {dist > 0 && <Distance t={t} a={dist} close={close} />}
         <Meem3D x={m.x} y={m.y} z={m.z} turn={m.turn} pose={m.pose} W={m.W} />
@@ -187,7 +220,7 @@ function Distance({ t, a, close }: { t: number; a: number; close: number }) {
           </Wall>
         </React.Fragment>
       ))}
-      <Floor x={0} z={Z} w={lerp(20, 1100, prog(t, 390, 410, E.out))} d={lerp(20, 1100, prog(t, 390, 410, E.out))} y={-1} style={{ borderRadius: "50%", border: `6px solid ${C.lav}`, opacity: 1 - prog(t, 400, 410) }} />
+      <Floor x={0} z={Z} w={lerp(20, 1100, prog(t, 610, 630, E.out))} d={lerp(20, 1100, prog(t, 610, 630, E.out))} y={-1} style={{ borderRadius: "50%", border: `6px solid ${C.lav}`, opacity: 1 - prog(t, 620, 630) }} />
     </>
   );
 }

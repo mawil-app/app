@@ -6,7 +6,7 @@ import { BG, Captions, Hot, Panel, Pop, Typer, bx, type Line } from "./Kit";
 
 /* اسأل موئل: الدولة أولاً ← السؤال ← الإجابة بالمادة ← تحليل مستند ومقارنة تشريعية ← «استعن بمختص» */
 
-export const ASK_DUR = 272;
+export const ASK_DUR = 214;
 
 const gAsk: PanelGeo = { src: "ask-q", crop: [0, 0, 768, 199], k: 3.2, X: 0, Z: 0 };
 const gAns: PanelGeo = { src: "page-answer", crop: [140, 130, 1160, 380], k: 2.2, X: 0, Z: -900 };
@@ -63,10 +63,9 @@ const CAM = {
 };
 
 export const ASK_LINES: Line[] = [
-  { from: 4, to: 70, text: "اسأل موئل: حدّد الدولة أولاً،", term: ["اسأل", "موئل"], em: ["الدولة"] },
-  { from: 74, to: 140, text: "فالإجابة تُبنى على أنظمة الدولة التي تختارها.", em: ["أنظمة", "الدولة"] },
-  { from: 146, to: 200, text: "وتذكر لك النظام ورقم المادة، لتتحقق بنفسك.", em: ["النظام", "ورقم", "المادة،"] },
-  { from: 206, to: 270, text: "وحلّل مستنداتك، وقارن بين الأنظمة.", term: ["وحلّل", "وقارن"] },
+  { from: 4, to: 66, text: "لديك تساؤل قانوني؟ اسأل مَوْئِل،", term: ["اسأل", "مَوْئِل،"] },
+  { from: 72, to: 136, text: "وحدّد الدولة التي يتعلق بها سؤالك؛ فالأنظمة تختلف بينها،", em: ["الدولة"] },
+  { from: 142, to: 210, text: "لتصل إلى إجابة تستند إلى مصادرها: النظام ورقم المادة.", em: ["مصادرها:", "ورقم", "المادة."] },
 ];
 
 export const ASK_SFX = [
@@ -111,6 +110,7 @@ export function AskScene({ t }: { t: number }) {
         </Panel>
         <Meem3D x={m.x} y={m.y} z={m.z} turn={m.turn} pose={m.pose} W={m.W} />
       </Stage>
+      <div style={{ position: "absolute", inset: 0, background: BG, opacity: prog(t, 200, 214) }} />
       <Captions f={t} lines={ASK_LINES} />
     </>
   );

@@ -163,7 +163,7 @@ export function EndCard({ f, m }: { f: number; m: GlyphMask }) {
   const pose = { ...restPose, legs, squash: squash - settle, tuck: f < 2690 ? Math.sin(jumpT * Math.PI) * 0.7 : 0 };
   const showMeem = f >= 2662;
   const texts = [
-    { t: "لِمَن يُسْتَدَلُّ به، ولِمَن يُسْتَعَانُ به.", at: 2768, size: 44, color: C.inkSoft, weight: 500, font: FONT_AR },
+    { t: "لِمَا يُسْتَدَلُّ به، ولِمَن يُسْتَعَانُ به.", at: 2768, size: 44, color: C.inkSoft, weight: 500, font: FONT_AR },
     { t: "www.mawil-app.com", at: 2784, size: 32, color: C.brand, weight: 600, font: FONT_AR },
   ];
   return (
