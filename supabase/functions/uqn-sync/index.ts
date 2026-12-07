@@ -62,11 +62,11 @@ interface Item {
 }
 
 /** يقرأ صفحة القرار ويستخرج حقوله */
-async function fetchItem(url: string, publishedAt: string | null): Promise<Item | null> {
+async function fetchItem(url: string, publishedAt: string | null, knownId?: number): Promise<Item | null> {
   const res = await fetch(url, { headers: UA });
   if (!res.ok) return null;
   const html = await res.text();
-  const id = Number(url.match(/\/(\d+)(?:[/?#]|$)/)?.[1]);
+  const id = knownId ?? Number(url.match(/\/(\d+)(?:[/?#]|$)/)?.[1]);
   const bodyHtml = html.match(/<article id="article-content"[^>]*>([\s\S]*?)<\/article>/)?.[1];
   const title = pick(/<h1 class="article-title">([\s\S]*?)<\/h1>/, html);
   if (!id || !bodyHtml || !title) return null;
@@ -133,7 +133,7 @@ async function syncIds(npIds: number[]) {
       skipped++;
       continue;
     }
-    const it = await fetchItem(a.permalink, a.publish_time ? `${a.publish_time.replace(" ", "T")}+03:00` : null);
+    const it = await fetchItem(a.permalink, a.publish_time ? `${a.publish_time.replace(" ", "T")}+03:00` : null, Number(a.cms_article_id));
     if (it) items.push({ ...it, np_id: np, category: a.sub_section_name || it.category });
   }
   await save(items);

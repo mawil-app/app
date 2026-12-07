@@ -6,7 +6,7 @@
 
 2) الإرسال (عبر واجهة Supabase الإدارية، والدالة تجلب النص وتحفظه):
    SUPABASE_ACCESS_TOKEN=... python3 backfill.py send ids.json
-   يرسل دفعات من 40 رقماً عبر pg_net ويتجاوز المحفوظ مسبقاً.
+   يرسل دفعات من 20 رقماً عبر pg_net ويتجاوز المحفوظ مسبقاً.
 """
 import concurrent.futures as cf
 import json
@@ -54,7 +54,7 @@ def sql(query):
         return json.load(r)
 
 
-def send(path, batch=40, parallel=4):
+def send(path, batch=20, parallel=4):
     ids = sorted(int(n) for n in json.load(open(path))["ids"])
     have = {r["np_id"] for r in sql("select np_id from public.gazette where np_id is not null")}
     todo = [n for n in ids if n not in have]
