@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "مَوْئِل",
+    "name": "Mawil",
     "slug": "mawil",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -10,7 +10,8 @@
       "supportsTablet": false,
       "bundleIdentifier": "app.mawil",
       "infoPlist": {
-        "CFBundleDevelopmentRegion": "ar"
+        "CFBundleDevelopmentRegion": "ar",
+        "CFBundleDisplayName": "مَوْئِل"
       },
       "config": {
         "usesNonExemptEncryption": false
