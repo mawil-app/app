@@ -85,7 +85,7 @@ const PX_PER_KM = 2.4;
 const Z = 560;
 const GAP = 520;
 
-export function Gulf({ f }: { f: number }) {
+export function Gulf({ f, hi = {} }: { f: number; hi?: Record<string, number> }) {
   if (f > 430) return null;
   const F = prog(f, 200, 300, E.io);
   const lens = KM.map((k) => lerp(k * PX_PER_KM, GAP, F));
@@ -120,7 +120,8 @@ export function Gulf({ f }: { f: number }) {
       {ORDER.map((id, i) => {
         const pop = prog(f, 2 + i * 7, 26 + i * 7, E.back);
         const cx = lerp(xs[i], 0, collapse);
-        const s = (1 - collapse) * pop;
+        const hv = hi[id] ?? 0;
+        const s = (1 - collapse) * pop * (1 + 0.28 * hv);
         const w = 112 * 4.4 * s;
         const h = 46 * 4.4 * s;
         return (
@@ -134,7 +135,7 @@ export function Gulf({ f }: { f: number }) {
               style={{ borderRadius: "50%", background: "radial-gradient(closest-side, rgba(183,173,208,.55), rgba(183,173,208,0))" }}
             />
             <Wall x={cx} z={Z} w={6} h={230 * s} style={{ background: C.lav, opacity: 0.8 }} />
-            <Wall x={cx} z={Z} w={w} h={h} y={-230 * s} style={{ ...img(ui(`chip-${id}`)), borderRadius: h / 2 }} />
+            <Wall x={cx} z={Z} w={w} h={h} y={-230 * s} style={{ ...img(ui(`chip-${id}`)), borderRadius: h / 2, boxShadow: hv > 0 ? `0 0 0 ${14 * hv}px rgba(183,173,208,${0.8 * hv}), 0 0 ${90 * hv}px rgba(52,71,127,${0.45 * hv})` : undefined }} />
           </React.Fragment>
         );
       })}

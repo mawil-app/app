@@ -5,7 +5,9 @@
   "scripts": {
     "studio": "remotion studio",
     "render": "remotion render InsideMawil out/inside-mawil-1080p.mp4",
-    "render:4k": "remotion render InsideMawil out/inside-mawil-4k.mp4 --scale=2"
+    "render:4k": "remotion render InsideMawil out/inside-mawil-4k.mp4 --scale=2",
+    "render:v2": "remotion render src/index.ts InsideMawilV2 out/inside-mawil-v2-1080p.mp4",
+    "render:v2:4k": "remotion render src/index.ts InsideMawilV2 out/inside-mawil-v2-4k.mp4 --scale=2"
   },
   "dependencies": {
     "@fontsource/alexandria": "^5.3.1",

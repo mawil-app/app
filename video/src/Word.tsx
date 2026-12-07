@@ -75,7 +75,7 @@ export function Word3D({ f }: { f: number }) {
 }
 
 /** الممر داخل الكلمة: جدرانه تتحول إلى واجهات موئل الفعلية */
-export function Corridor({ f }: { f: number }) {
+export function Corridor({ f, dark = false }: { f: number; dark?: boolean }) {
   if (f < 740 || f > 1160) return null;
   const X = 220;
   const H = 400;
@@ -92,7 +92,7 @@ export function Corridor({ f }: { f: number }) {
     <>
       <Floor x={0} z={z0 - len / 2} w={X * 2} d={len} y={-0.5} style={{ background: "#f1ede5", opacity: 1 - prog(f, 1000, 1040) }} />
       {panels.map((p, i) => {
-        const reveal = prog(f, 850 + p.k * 30, 900 + p.k * 30, E.io);
+        const reveal = dark ? 0 : prog(f, 850 + p.k * 30, 900 + p.k * 30, E.io);
         const zc = z0 - pw * (p.k + 0.5);
         return (
           <Wall key={i} x={p.side * X} z={zc} w={pw} h={H} rotY={p.side < 0 ? 90 : -90} style={{ background: C.bg }}>
