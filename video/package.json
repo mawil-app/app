@@ -1,0 +1,20 @@
+{
+  "name": "mawil-video",
+  "private": true,
+  "description": "Inside MAWIL — الفيديو التعريفي (Remotion)",
+  "scripts": {
+    "studio": "remotion studio",
+    "render": "remotion render InsideMawil out/inside-mawil-1080p.mp4",
+    "render:4k": "remotion render InsideMawil out/inside-mawil-4k.mp4 --scale=2"
+  },
+  "dependencies": {
+    "@fontsource/alexandria": "^5.3.1",
+    "@fontsource/ibm-plex-sans-arabic": "^5.3.1",
+    "@remotion/cli": "^4.0.549",
+    "@types/react": "^19.3.3",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "remotion": "^4.0.549",
+    "typescript": "^7.0.2"
+  }
+}
