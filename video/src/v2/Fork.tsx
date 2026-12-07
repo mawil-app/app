@@ -2,20 +2,37 @@ import React from "react";
 import { C, E, FONT_AR, clamp, lerp, prog, pulse } from "../lib";
 import { Floor, Meem3D, Stage } from "../World";
 import { K, camRig, floorPart, makeMotion, onFloor, partC, type PanelGeo } from "./engine";
-import { Captions, Hot, Label3D, Panel, Pop, bx, type Line } from "./Kit";
+import { BG, Captions, Hot, Label3D, Panel, Pop, bx, type Line } from "./Kit";
 
 /* المشهد: الطريقان «استكشف | استعن»، ثم الحساب وسؤال الترحيب */
 
 export const FORK_DUR = 336;
 
-/** الطريقان: يتفرعان من نقطة (0, z0) */
-export function Lanes({ z0, open, rise, glow = [0, 0], len = 3400 }: { z0: number; open: number; rise: [number, number]; glow?: [number, number]; len?: number }) {
+export const PATH1 = { title: "لِمَا يُستدَلُّ به", items: ["البحث الذكي", "المكتبة", "القرارات والتعاميم"] };
+export const PATH2 = { title: "لِمَن يُستعانُ به", items: ["المحاماة والاستشارات", "الترجمة القانونية", "التحكيم", "تأسيس الشركات"] };
+
+/** الطريقان: يتفرعان من نقطة (0, z0). rise[i]: ظهور عنوان الطريق، items[i]: ظهور ما تحته (0..عدد البنود) */
+export function Lanes({
+  z0,
+  open,
+  rise,
+  items = [9, 9],
+  glow = [0, 0],
+  len = 3400,
+}: {
+  z0: number;
+  open: number;
+  rise: [number, number];
+  items?: [number, number];
+  glow?: [number, number];
+  len?: number;
+}) {
   if (open <= 0) return null;
   const A = 34;
   const L = len * open;
   const lanes = [
-    { s: 1, title: "استكشف", sub: "المكتبة · اسأل موئل", r: rise[0], g: glow[0] },
-    { s: -1, title: "استعن", sub: "الخدمات · المختصون", r: rise[1], g: glow[1] },
+    { s: 1, p: PATH1, r: rise[0], n: items[0], g: glow[0] },
+    { s: -1, p: PATH2, r: rise[1], n: items[1], g: glow[1] },
   ];
   return (
     <>
@@ -23,8 +40,9 @@ export function Lanes({ z0, open, rise, glow = [0, 0], len = 3400 }: { z0: numbe
         const a = (A * Math.PI) / 180;
         const cx = l.s * Math.sin(a) * (L / 2 + 200);
         const cz = z0 - Math.cos(a) * (L / 2 + 200);
-        const lx = l.s * Math.sin(a) * 1250;
-        const lz = z0 - Math.cos(a) * 1250;
+        const lx = l.s * Math.sin(a) * 1300;
+        const lz = z0 - Math.cos(a) * 1300;
+        const N = l.p.items.length;
         return (
           <React.Fragment key={l.s}>
             <Floor
@@ -35,7 +53,7 @@ export function Lanes({ z0, open, rise, glow = [0, 0], len = 3400 }: { z0: numbe
               y={-0.6}
               extra={`rotateZ(${-l.s * A}deg)`}
               style={{
-                background: `linear-gradient(to top, rgba(243,238,228,1), rgba(243,238,228,${0.9}) 70%, rgba(243,238,228,0))`,
+                background: `linear-gradient(to top, rgba(233,232,242,1), rgba(233,232,242,.9) 70%, rgba(233,232,242,0))`,
                 borderRadius: 40,
                 boxShadow: `inset 0 0 0 6px rgba(52,71,127,${0.25 + 0.5 * l.g}), 0 0 ${80 * l.g}px rgba(183,173,208,${l.g})`,
               }}
@@ -52,12 +70,13 @@ export function Lanes({ z0, open, rise, glow = [0, 0], len = 3400 }: { z0: numbe
                 }}
               />
             </Floor>
-            <Label3D text={l.title} x={lx} z={lz} size={250} rise={l.r} />
-            <Label3D text={l.sub} x={lx} z={lz + 30} y={-10} size={64} layers={6} step={3} rise={l.r} font={FONT_AR} weight={600} light />
+            <Label3D text={l.p.title} x={lx} z={lz} y={-N * 86 - 30} size={150} rise={l.r} />
+            {l.p.items.map((it, i) => (
+              <Label3D key={it} text={it} x={lx} z={lz + 20} y={-(N - 1 - i) * 86} size={62} layers={6} step={3} rise={clamp(l.n - i)} font={FONT_AR} weight={600} />
+            ))}
           </React.Fragment>
         );
       })}
-      {/* نقطة التفرع */}
       <Floor x={0} z={z0} w={460} d={460} y={-0.8} style={{ borderRadius: "50%", background: `radial-gradient(closest-side, rgba(183,173,208,.7), rgba(183,173,208,0))`, opacity: open }} />
     </>
   );
@@ -117,10 +136,10 @@ const CAM = {
 
 export const FORK_LINES: Line[] = [
   { from: 18, to: 84, text: "في مَوْئِل طريقان: استكشف، واستعن.", term: ["استكشف", "واستعن"] },
-  { from: 96, to: 150, text: "حساب مستفيد: للبحث القانوني، والاستفادة من الخدمات المهنية.", em: ["حساب", "مستفيد"] },
+  { from: 92, to: 150, text: "وحين تنشئ حسابك، تختار: حساب مستفيد.", em: ["حساب", "مستفيد."] },
   { from: 160, to: 206, text: "ثم يسألك مَوْئِل: كيف تصف نفسك؟", em: ["كيف", "تصف", "نفسك؟"] },
   { from: 210, to: 262, text: "فرداً كنت أو صاحب أعمال، تختار ما يصفك.", em: ["فرداً", "صاحب", "أعمال"] },
-  { from: 268, to: 336, text: "فيكيّف مَوْئِل اقتراحاته وأدواته ومساحتك بحسب احتياجك.", em: ["احتياجك."] },
+  { from: 268, to: 302, text: "ويكيّف مَوْئِل أدواته ومساحتك بحسب احتياجك.", em: ["احتياجك."], rate: 3 },
 ];
 
 export const FORK_SFX = [
@@ -141,7 +160,7 @@ export const FORK_SFX = [
   { f: 288, s: "rise", v: 0.5 },
 ];
 
-export function Fork({ t }: { t: number }) {
+export function Fork({ t, account = false }: { t: number; account?: boolean }) {
   const m = forkMotion.at(t);
   const cam = camRig(t, CAM, m);
   const lanesA = prog(t, 4, 40, E.out) * (1 - prog(t, 64, 92, E.in));
@@ -154,8 +173,8 @@ export function Fork({ t }: { t: number }) {
   const doors = prog(t, 0, 22, E.io);
   return (
     <>
-      <Stage cam={cam} bg={C.bg}>
-        <Lanes z0={-80} open={lanesA} rise={[prog(t, 16, 36, E.back), prog(t, 30, 50, E.back)]} glow={[pulse(t, 18, 46), pulse(t, 40, 66)]} />
+      <Stage cam={cam} bg={BG}>
+        {!account && <Lanes z0={-80} open={lanesA} rise={[prog(t, 16, 36, E.back), prog(t, 30, 50, E.back)]} glow={[pulse(t, 18, 46), pulse(t, 40, 66)]} />}
         {signOut > 0 && (
           <Panel g={gSign} hinge={lerp(20, 90, signIn)} opacity={signIn * signOut}>
             <Hot g={gSign} b={bx("signup", "benef")} on={prog(t, 104, 116) * (1 - prog(t, 130, 136))} r={24} />
@@ -187,19 +206,28 @@ export function Fork({ t }: { t: number }) {
             </>
           )}
         </Panel>
-        <Lanes z0={ZB} open={lanesB} rise={[prog(t, 290, 312, E.back), prog(t, 298, 320, E.back)]} glow={[prog(t, 300, 330), 0]} />
+        {!account && <Lanes z0={ZB} open={lanesB} rise={[prog(t, 290, 312, E.back), prog(t, 298, 320, E.back)]} glow={[prog(t, 300, 330), 0]} />}
         <Meem3D x={m.x} y={m.y} z={m.z} turn={m.turn} pose={m.pose} W={m.W} />
       </Stage>
       {/* انفراج الحرفين: الدخول من عتمة الكلمة */}
-      {doors < 1 && (
+      {!account && doors < 1 && (
         <>
           <div style={{ position: "absolute", top: 0, bottom: 0, left: 0, width: 960 * (1 - doors), background: C.brandLo }} />
           <div style={{ position: "absolute", top: 0, bottom: 0, right: 0, width: 960 * (1 - doors), background: C.brandLo }} />
         </>
       )}
-      <Captions f={t} lines={FORK_LINES} />
+      <Captions f={t} lines={account ? FORK_LINES.slice(1) : FORK_LINES} />
     </>
   );
 }
 
 void clamp;
+
+/* إنشاء الحساب وسؤال الترحيب (في آخر الجولة) */
+const A0 = 60;
+export const ACCOUNT_DUR = 300 - A0;
+export const ACCOUNT_SFX = FORK_SFX.filter((e) => e.f >= A0 + 10).map((e) => ({ ...e, f: e.f - A0 }));
+export const accountSteps = () => forkMotion.steps().filter((s) => s.f >= A0 && s.f < 300).map((s) => ({ ...s, f: s.f - A0 }));
+export function Account({ t }: { t: number }) {
+  return <Fork t={t + A0} account />;
+}

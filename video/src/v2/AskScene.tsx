@@ -2,11 +2,11 @@ import React from "react";
 import { C, E, lerp, prog, pulse } from "../lib";
 import { Meem3D, Stage } from "../World";
 import { K, camRig, floorPart, makeMotion, onFloor, onWall, type PanelGeo } from "./engine";
-import { Captions, Hot, Panel, Pop, Typer, bx, type Line } from "./Kit";
+import { BG, Captions, Hot, Panel, Pop, Typer, bx, type Line } from "./Kit";
 
 /* اسأل موئل: الدولة أولاً ← السؤال ← الإجابة بالمادة ← تحليل مستند ومقارنة تشريعية ← «استعن بمختص» */
 
-export const ASK_DUR = 304;
+export const ASK_DUR = 272;
 
 const gAsk: PanelGeo = { src: "ask-q", crop: [0, 0, 768, 199], k: 3.2, X: 0, Z: 0 };
 const gAns: PanelGeo = { src: "page-answer", crop: [140, 130, 1160, 380], k: 2.2, X: 0, Z: -900 };
@@ -20,7 +20,6 @@ const MENU_AT = [499, 178, 240, 271];
 const SA_ROW = [503, 226, 232, 34]; // صف «السعودية» في القائمة (بإحداثيات لقطة القائمة)
 const assistLink = onWall(gAns, 543, 476);
 const SOURCE = [158, 252, 300, 80];
-const ASSIST = [500, 462, 100, 30];
 
 export const askMotion = makeMotion({
   dur: ASK_DUR,
@@ -43,9 +42,6 @@ export const askMotion = makeMotion({
     [244, tAn.x, tAn.z],
     [256, tCmp.x, tCmp.z, E.soft],
     [266, tCmp.x, tCmp.z],
-    [288, assistLink.x + 80, gAns.Z + 160, E.soft],
-    [290, assistLink.x + 80, gAns.Z + 160],
-    [302, assistLink.x, gAns.Z + 60, E.soft],
   ],
   jumps: [
     { f: 2, d: 16, h: 300 },
@@ -53,7 +49,6 @@ export const askMotion = makeMotion({
     { f: 124, d: 12, h: 120 },
     { f: 220, d: 12, h: 110 },
     { f: 244, d: 12, h: 110 },
-    { f: 290, d: 12, h: 150 },
   ],
   turn: K([0, 0], [20, 30, E.io], [74, 30], [84, 90, E.io], [118, 90], [140, 180, E.io], [200, 180], [214, 270, E.io], [246, 270], [268, 180, E.io]),
 });
@@ -87,7 +82,6 @@ export const ASK_SFX = [
   { f: 232, s: "pop", v: 0.55, r: 1.05 },
   { f: 234, s: "link", v: 0.45 },
   { f: 256, s: "pop", v: 0.55, r: 1.2 },
-  { f: 302, s: "pop", v: 0.65, r: 1.3 },
 ];
 
 export function AskScene({ t }: { t: number }) {
@@ -100,11 +94,10 @@ export function AskScene({ t }: { t: number }) {
   const mode = t < 232 ? "ask-q" : t < 256 ? "ask-an" : "ask-cmp";
   return (
     <>
-      <Stage cam={cam} bg={C.bg}>
+      <Stage cam={cam} bg={BG}>
         <Panel g={gAns} hinge={lerp(90, 0, ans)} opacity={ans}>
           <Hot g={gAns} b={SOURCE} on={prog(t, 160, 168) * (1 - prog(t, 192, 200))} r={14} />
           <Hot g={gAns} b={[700, 230, 580, 30]} on={prog(t, 176, 184) * (1 - prog(t, 194, 200))} r={10} />
-          <Pop g={gAns} b={ASSIST} lift={lerp(0, 40, prog(t, 296, 304, E.back))} glow={prog(t, 280, 302)} r={10} />
         </Panel>
         <Panel g={{ ...gAsk, src: mode }} opacity={inn} hinge={90} lift={lerp(-40, 0, inn)} radius={40} extra={`scale(${1 + 0.02 * (pulse(t, 232, 240) + pulse(t, 256, 264))})`}>
           {mode === "ask-q" && <Typer g={gAsk} b={[440, 82, 300, 38]} p={typed} />}

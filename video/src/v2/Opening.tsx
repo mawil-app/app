@@ -1,3 +1,4 @@
+import { BG } from "./Kit";
 import React from "react";
 import { C, E, FONT_AR, clamp, lerp, prog } from "../lib";
 import { Gulf } from "../Gulf";
@@ -11,14 +12,14 @@ import { Meem3D, Stage } from "../World";
  */
 const MAP: [number, number][] = [
   [0, 0],
-  [196, 190],
-  [262, 300],
-  [326, 420],
-  [356, 700],
-  [412, 860],
-  [452, 990],
+  [296, 195],
+  [372, 300],
+  [452, 420],
+  [496, 700],
+  [566, 860],
+  [616, 990],
 ];
-export const OPEN_DUR = 452;
+export const OPEN_DUR = 616;
 
 // استيفاء تكعيبي رتيب (Fritsch–Carlson)
 const slopes = (() => {
@@ -59,12 +60,12 @@ export function remap(t: number): number {
 
 /** الأسئلة: صوت الفيديو مكتوباً بخط كبير */
 export const QUESTIONS: { from: number; to: number; text: string; em: string[]; hi: string[] }[] = [
-  { from: 8, to: 56, text: "تبحث عن نظام في السعودية؟", em: ["السعودية؟"], hi: ["sa"] },
-  { from: 58, to: 106, text: "تحتاج إلى محامٍ في الإمارات؟", em: ["الإمارات؟"], hi: ["ae"] },
-  { from: 108, to: 156, text: "ترغب في تأسيس منشأة في الكويت؟", em: ["الكويت؟"], hi: ["kw"] },
-  { from: 158, to: 210, text: "أو تحتاج إلى فهم تشريع في دولة خليجية أخرى؟", em: ["دولة", "خليجية", "أخرى؟"], hi: ["qa", "bh", "om"] },
-  { from: 214, to: 272, text: "لماذا تقطع المسافات، حين يمكنك اختصارها؟", em: ["اختصارها؟"], hi: [] },
-  { from: 278, to: 350, text: "ست دول، ومعرفة وخدمات قانونية، ومَوْئِل واحد.", em: ["ومَوْئِل", "واحد."], hi: [] },
+  { from: 12, to: 70, text: "تبحث عن نظام في السعودية؟", em: ["السعودية؟"], hi: ["sa"] },
+  { from: 76, to: 134, text: "تحتاج إلى محامٍ في الإمارات؟", em: ["الإمارات؟"], hi: ["ae"] },
+  { from: 140, to: 198, text: "ترغب في تأسيس منشأة في الكويت؟", em: ["الكويت؟"], hi: ["kw"] },
+  { from: 204, to: 268, text: "أو تحتاج إلى فهم تشريع في دولة خليجية أخرى؟", em: ["دولة", "خليجية", "أخرى؟"], hi: ["qa", "bh", "om"] },
+  { from: 278, to: 360, text: "لماذا تقطع المسافات، حين يمكنك اختصارها؟", em: ["اختصارها؟"], hi: [] },
+  { from: 372, to: 476, text: "ست دول، ومعرفة وخدمات قانونية، ومَوْئِل واحد.", em: ["ومَوْئِل", "واحد."], hi: [] },
 ];
 
 function Questions({ t }: { t: number }) {
@@ -79,26 +80,26 @@ function Questions({ t }: { t: number }) {
         position: "absolute",
         left: 100,
         right: 100,
-        top: big ? 96 : 110,
+        top: 74,
         display: "flex",
         flexWrap: "wrap",
         justifyContent: "center",
         direction: "rtl",
-        gap: "0 22px",
+        gap: "0 14px",
         fontFamily: FONT_AR,
         fontWeight: 700,
-        fontSize: big ? 76 : 84,
+        fontSize: big ? 54 : 58,
         lineHeight: 1.35,
         color: C.ink,
         perspective: 900,
         opacity: 1 - exit,
         transform: `translateY(${-30 * exit}px)`,
         filter: exit > 0 ? `blur(${exit * 8}px)` : undefined,
-        textShadow: "0 0 24px rgba(248,247,243,.95)",
+        textShadow: "0 0 24px rgba(245,245,247,.95)",
       }}
     >
       {words.map((w, i) => {
-        const tt = clamp((t - q.from - i * 3.2) / 10);
+        const tt = clamp((t - q.from - i * 4) / 12);
         const e = E.out(tt);
         const em = q.em.includes(w);
         return (
@@ -125,42 +126,14 @@ export function Opening({ t }: { t: number }) {
   const F = remap(t);
   const m = meemAt(F);
   const cam = { ...camAt(F) };
-  // أثناء الأسئلة: الكاميرا تقترب من دولة كل سؤال
-  if (t < 236) {
-    const X: Record<string, number> = { sa: -1700, kw: -392, bh: 640, qa: 976, ae: 1720, om: 2728 };
-    const keys: [number, number, number][] = [
-      [0, -1700, 1500],
-      [52, -1700, 1500],
-      [64, 1720, 1700],
-      [102, 1720, 1600],
-      [114, -392, 1600],
-      [152, -392, 1500],
-      [166, 1450, 2900],
-      [206, 1450, 3100],
-    ];
-    let a = keys[0];
-    let b = keys[0];
-    for (let i = 1; i < keys.length; i++) if (t >= keys[i - 1][0]) { a = keys[i - 1]; b = keys[i]; }
-    const u = t >= keys[keys.length - 1][0] ? 1 : E.io(clamp((t - a[0]) / Math.max(1, b[0] - a[0])));
-    const fx = t >= keys[keys.length - 1][0] ? b[1] : lerp(a[1], b[1], u);
-    const dist = t >= keys[keys.length - 1][0] ? b[2] : lerp(a[2], b[2], u);
-    const w = prog(t, 196, 236, E.io);
-    cam.fx = lerp(fx, cam.fx, w);
-    cam.fy = lerp(-330, cam.fy, w);
-    cam.fz = lerp(560, cam.fz, w);
-    cam.pitch = lerp(10, cam.pitch, w);
-    cam.yaw = lerp(fx < 0 ? 8 : -8, cam.yaw, w);
-    cam.dist = lerp(dist + 200 * Math.sin(t / 30), cam.dist, w);
-    void X;
-  }
   const hi: Record<string, number> = {};
   for (const q of QUESTIONS)
     for (const id of q.hi) hi[id] = Math.max(hi[id] ?? 0, prog(t, q.from, q.from + 10, E.out) * (1 - prog(t, q.to, q.to + 12)));
   // الدخول في عتمة الحرف
-  const dark = prog(t, 418, 452, E.in);
+  const dark = prog(t, 580, 616, E.in);
   return (
     <>
-      <Stage cam={cam} bg={C.bg}>
+      <Stage cam={cam} bg={BG}>
         <Gulf f={F} hi={hi} />
         <Word3D f={F} />
         <Corridor f={F} dark />

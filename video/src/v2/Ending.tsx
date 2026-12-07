@@ -36,7 +36,7 @@ export function Ending({ t }: { t: number }) {
     <>
       {F < END.maskTo + 40 && (
         <AbsoluteFill style={mask ? maskStyle(F, mask) : {}}>
-          <SpaceWorld t={SPACE_DUR + t} cam={cam} around={prog(t, 0, 24)} hideMeem={F >= 2640} bg={`rgb(${Math.round(lerp(248, 236, up))},${Math.round(lerp(247, 233, up))},${Math.round(lerp(243, 244, up))})`} />
+          <SpaceWorld t={SPACE_DUR + t} cam={cam} around={prog(t, 0, 24)} hideMeem={F >= 2640} bg={`rgb(${Math.round(lerp(245, 234, up))},${Math.round(lerp(245, 232, up))},${Math.round(lerp(247, 244, up))})`} />
         </AbsoluteFill>
       )}
       {mask && <EndCard f={F} m={mask} />}

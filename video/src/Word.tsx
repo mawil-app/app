@@ -90,7 +90,7 @@ export function Corridor({ f, dark = false }: { f: number; dark?: boolean }) {
   const pw = len / 2;
   return (
     <>
-      <Floor x={0} z={z0 - len / 2} w={X * 2} d={len} y={-0.5} style={{ background: "#f1ede5", opacity: 1 - prog(f, 1000, 1040) }} />
+      <Floor x={0} z={z0 - len / 2} w={X * 2} d={len} y={-0.5} style={{ background: "#ececf2", opacity: 1 - prog(f, 1000, 1040) }} />
       {panels.map((p, i) => {
         const reveal = dark ? 0 : prog(f, 850 + p.k * 30, 900 + p.k * 30, E.io);
         const zc = z0 - pw * (p.k + 0.5);

@@ -4,6 +4,9 @@ import { C, E, FONT_AR, FONT_BRAND, clamp, lerp, prog } from "../lib";
 import { Wall } from "../World";
 import { SIZES, boxes, ph, pw, type PanelGeo } from "./engine";
 
+/** خلفية محايدة للعالم */
+export const BG = "#f5f5f7";
+
 export const srcUrl = (n: string) => staticFile(boxes[n] ? `ui2/${n}.png` : `ui/${n}.png`);
 
 type Box = [number, number, number, number] | number[];
@@ -286,7 +289,7 @@ export function Captions({ f, lines }: { f: number; lines: Line[] }) {
   const enter = prog(f, l.from - 2, l.from + 8);
   return (
     <>
-    <div style={{ position: "absolute", left: 0, right: 0, bottom: 0, height: 330, background: "linear-gradient(to top, rgba(248,247,243,.97) 0%, rgba(248,247,243,.9) 45%, rgba(248,247,243,0) 100%)", opacity: enter * (1 - exit) }} />
+    <div style={{ position: "absolute", left: 0, right: 0, bottom: 0, height: 330, background: "linear-gradient(to top, rgba(245,245,247,.97) 0%, rgba(245,245,247,.9) 45%, rgba(245,245,247,0) 100%)", opacity: enter * (1 - exit) }} />
     <div
       style={{
         position: "absolute",
@@ -307,7 +310,7 @@ export function Captions({ f, lines }: { f: number; lines: Line[] }) {
         opacity: 1 - exit,
         transform: `translateY(${-14 * exit}px)`,
         filter: exit > 0 ? `blur(${exit * 6}px)` : undefined,
-        textShadow: "0 0 18px rgba(248,247,243,.95), 0 0 6px rgba(248,247,243,.9)",
+        textShadow: "0 0 18px rgba(245,245,247,.95), 0 0 6px rgba(245,245,247,.9)",
       }}
     >
       {words.map((w, i) => {

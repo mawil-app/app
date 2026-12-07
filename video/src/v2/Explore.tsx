@@ -2,7 +2,7 @@ import React from "react";
 import { C, E, lerp, prog, pulse } from "../lib";
 import { Floor, Meem3D, Stage } from "../World";
 import { K, camRig, floorPart, makeMotion, onFloor, onWall, type PanelGeo } from "./engine";
-import { Captions, Hot, Panel, Pop, Typer, bx, type Line } from "./Kit";
+import { BG, Captions, Hot, Panel, Pop, Typer, bx, type Line } from "./Kit";
 
 /* استكشف: المقترحات ← المكتبة ← السعودية ← البحث ← نظام العمل */
 
@@ -95,9 +95,9 @@ export function Explore({ t }: { t: number }) {
   const results = prog(t, 154, 164);
   return (
     <>
-      <Stage cam={cam} bg={C.bg}>
+      <Stage cam={cam} bg={BG}>
         {/* الطريق يمتد خلف الصفحة */}
-        <Floor x={0} z={-2600} w={900} d={2000} y={-0.6} style={{ background: "linear-gradient(to top, rgba(243,238,228,1), rgba(243,238,228,0))", opacity: homeIn }} />
+        <Floor x={0} z={-2600} w={900} d={2000} y={-0.6} style={{ background: "linear-gradient(to top, rgba(233,232,242,1), rgba(233,232,242,0))", opacity: homeIn }} />
         <Panel g={gHome} hinge={90} opacity={homeIn} lift={lerp(-160, 0, homeIn)}>
           <Hot g={gHome} b={SUGG} on={prog(t, 16, 24) * (1 - prog(t, 40, 48))} r={16} />
           <Pop g={gHome} b={bx("home-lib", "segLib")} lift={lerp(0, 26, pulse(t, 46, 60))} glow={pulse(t, 44, 62)} r={14} />

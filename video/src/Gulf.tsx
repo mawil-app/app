@@ -49,7 +49,7 @@ export function FoldStrip({
             extra={`rotateY(${ang}deg)`}
             style={{
               opacity: alpha,
-              background: `rgb(${Math.round(240 * shade)}, ${Math.round(235 * shade)}, ${Math.round(225 * shade)})`,
+              background: `rgb(${Math.round(236 * shade)}, ${Math.round(236 * shade)}, ${Math.round(243 * shade)})`,
               borderTop: "1px solid rgba(52,71,127,.10)",
               borderBottom: "1px solid rgba(52,71,127,.10)",
             }}

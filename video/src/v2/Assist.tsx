@@ -3,7 +3,8 @@ import { C, E, FONT_AR, clamp, lerp, prog, pulse, ui } from "../lib";
 import { FoldStrip } from "../Gulf";
 import { Floor, Meem3D, Stage, Wall, img } from "../World";
 import { K, camRig, floorPart, makeMotion, onFloor, onWall, type PanelGeo } from "./engine";
-import { Captions, Hot, Label3D, Panel, Pop, bx, type Line } from "./Kit";
+import { PATH1, PATH2 } from "./Fork";
+import { BG, Captions, Hot, Label3D, Panel, Pop, bx, type Line } from "./Kit";
 
 /* استعن: الطريقان ينطويان ← الخدمات في الإمارات ← المحاماة ← ابحث عن مختص | اطلب خدمة ← الملف المهني ← المسافة تُطوى */
 
@@ -116,7 +117,7 @@ export function Assist({ t }: { t: number }) {
   const close = prog(t, 352, 392, E.io);
   return (
     <>
-      <Stage cam={cam} bg={C.bg}>
+      <Stage cam={cam} bg={BG}>
         {lanesOut > 0 &&
           [1, -1].map((s) => (
             <React.Fragment key={s}>
@@ -128,12 +129,12 @@ export function Assist({ t }: { t: number }) {
                 y={-0.6}
                 style={{
                   opacity: lanesOut,
-                  background: "linear-gradient(to top, rgba(243,238,228,1), rgba(243,238,228,.9) 70%, rgba(243,238,228,0))",
+                  background: "linear-gradient(to top, rgba(233,232,242,1), rgba(233,232,242,.9) 70%, rgba(233,232,242,0))",
                   borderRadius: 40,
                   boxShadow: `inset 0 0 0 6px rgba(52,71,127,${s < 0 ? 0.25 + 0.5 * prog(t, 40, 66) : 0.3})`,
                 }}
               />
-              <Label3D text={s > 0 ? "استكشف" : "استعن"} x={s * gapX} z={-1500} size={230} rise={s > 0 ? lanesOut * (1 - prog(t, 30, 46)) : lanesOut} />
+              <Label3D text={s > 0 ? PATH1.title : PATH2.title} x={s * gapX} z={-1500} size={150} rise={s > 0 ? lanesOut * (1 - prog(t, 30, 46)) : lanesOut} />
             </React.Fragment>
           ))}
         {lanesOut > 0 && <FoldStrip x0={-gapX + 280} x1={Math.max(-gapX + 281, gapX - 280)} z={-900} full={3000 - 560} depth={2600} panels={12} alpha={lanesOut * (1 - fold * 0.2)} />}

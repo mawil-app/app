@@ -2,7 +2,7 @@ import React from "react";
 import { C, E, lerp, prog, pulse } from "../lib";
 import { Meem3D, Stage, type Cam } from "../World";
 import { K, camRig, floorPart, makeMotion, onFloor, type PanelGeo } from "./engine";
-import { Captions, Hot, Panel, Pop, bx, type Line } from "./Kit";
+import { BG, Captions, Hot, Panel, Pop, bx, type Line } from "./Kit";
 
 /* مساحتي: الأقسام كما هي في الموقع، وطلب الخدمة، والملفات البحثية */
 
@@ -75,7 +75,7 @@ export const SPACE_SFX = [
   { f: 124, s: "settle", v: 0.4 },
 ];
 
-export function SpaceWorld({ t, cam, around = 0, hideMeem = false, bg = C.bg }: { t: number; cam: Cam; around?: number; hideMeem?: boolean; bg?: string }) {
+export function SpaceWorld({ t, cam, around = 0, hideMeem = false, bg = BG }: { t: number; cam: Cam; around?: number; hideMeem?: boolean; bg?: string }) {
   const m = spaceMotion.at(t);
   const inn = prog(t, 0, 16, E.out);
   const at = (i: number) => 30 + (i * 42) / 7;

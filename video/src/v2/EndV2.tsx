@@ -180,7 +180,8 @@ export function EndCard({ f, m }: { f: number; m: GlyphMask }) {
           maskImage: `url(${m.url})`,
           WebkitMaskSize: "100% 100%",
           maskSize: "100% 100%",
-          background: C.ink,
+          // لون الاسم من كحلي الشعار نفسه (تدرج mw-navy في Logo.tsx)
+          background: "linear-gradient(135deg, #3E5088 0%, #2A3A6C 100%)",
           opacity: fill,
         }}
       />
