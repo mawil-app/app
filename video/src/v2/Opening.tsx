@@ -1,4 +1,4 @@
-import { BG } from "./Kit";
+import { BG, CaptionsOff } from "./Kit";
 import React from "react";
 import { C, E, FONT_AR, clamp, lerp, prog } from "../lib";
 import { Gulf } from "../Gulf";
@@ -77,6 +77,7 @@ export const QUESTIONS: { from: number; to: number; text: string; em: string[]; 
 ];
 
 function Questions({ t }: { t: number }) {
+  if (React.useContext(CaptionsOff)) return null;
   const q = QUESTIONS.find((x) => t >= x.from - 2 && t <= x.to + 10);
   if (!q) return null;
   const words = q.text.split(" ");

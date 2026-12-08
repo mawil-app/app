@@ -280,7 +280,11 @@ export interface Line {
 
 export const wordTimes = (l: Line) => l.text.split(" ").map((_, i) => l.from + i * (l.rate ?? 4));
 
+/** يُخفي نصوص المشاهد الأصلية حين يرسم الفيلم نصوصه بنفسه */
+export const CaptionsOff = React.createContext(false);
+
 export function Captions({ f, lines }: { f: number; lines: Line[] }) {
+  if (React.useContext(CaptionsOff)) return null;
   const l = lines.find((x) => f >= x.from - 2 && f <= x.to + 12);
   if (!l) return null;
   const words = l.text.split(" ");
