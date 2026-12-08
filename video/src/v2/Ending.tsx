@@ -6,7 +6,7 @@ import { SPACE_DUR, SpaceWorld, spaceCam } from "./Space";
 
 /* الختام: الكاميرا تبتعد فيتبيّن أن الجولة كلها كانت داخل حروف «مَوْئِل»، ويعود الميم إلى الشعار */
 
-export const END_DUR = 196;
+export const END_DUR = 250;
 const FAST = 148;
 /** إطار مرجعي بتوقيت الختام الأصلي (End.tsx) */
 const ref = (t: number) => (t < FAST ? END.from + t * 1.5 : END.from + FAST * 1.5 + (t - FAST));
