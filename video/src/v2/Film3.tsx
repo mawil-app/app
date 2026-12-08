@@ -61,6 +61,8 @@ const PLAN: { text: string; em: string[]; src: Src[] }[] = [
 ];
 
 const FPS = 30;
+/** المؤثرات الصوتية مطفأة: كانت مزعجة وتغطي على التعليق */
+const SFX_ON = false;
 const LEAD = 8;
 const GAP = 5;
 const END_LEN = 250;
@@ -153,10 +155,10 @@ export function Film3() {
       </CaptionsOff.Provider>
       <AbsoluteFill style={{ background: BG, opacity: dip * 0.9 }} />
       <Captions f={f} lines={caps} />
-      <Audio src={staticFile("sfx/music.wav")} volume={(v) => 0.16 * Math.min(1, v / 20) * Math.min(1, Math.max(0, (DURATION3 - v) / 45))} />
-      {audio.st.map((s, k) => (
+      <Audio src={staticFile("sfx/music.wav")} volume={(v) => 0.045 * Math.min(1, v / 20) * Math.min(1, Math.max(0, (DURATION3 - v) / 45))} />
+      {SFX_ON && audio.st.map((s, k) => (
         <Sequence key={`s${k}`} from={s.f} durationInFrames={12} layout="none">
-          <Audio src={staticFile(`sfx/step${k % 3}.wav`)} volume={s.v * 0.4} />
+          <Audio src={staticFile(`sfx/step${k % 3}.wav`)} volume={0} />
         </Sequence>
       ))}
       {vo.map((v) => (
@@ -164,9 +166,9 @@ export function Film3() {
           <Audio src={staticFile(`vo6/${v.i}.wav`)} volume={1} />
         </Sequence>
       ))}
-      {audio.ev.map((e, k) => (
+      {SFX_ON && audio.ev.map((e, k) => (
         <Sequence key={`e${k}`} from={e.f} durationInFrames={90} layout="none">
-          <Audio src={staticFile(`sfx/${e.s}.wav`)} volume={(e.v ?? 0.5) * 0.8} playbackRate={e.r ?? 1} />
+          <Audio src={staticFile(`sfx/${e.s}.wav`)} volume={0} playbackRate={e.r ?? 1} />
         </Sequence>
       ))}
     </AbsoluteFill>
